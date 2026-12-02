@@ -1,87 +1,73 @@
-import { useRef, useState } from 'react';
-import { MAX_BYTES, exportOriginal, exportSelected, parseDeck, type Deck, type FleetKey, type ShipView } from './deck';
-import { findShip, itemName, shipName } from './master';
+import { useEffect, useMemo, useState } from 'react';
+import ImportPanel, { DeckPreview } from './ImportPanel';
+import { exportOriginal, parseDeck, type Deck, type FleetKey, type JsonObject } from './deck';
+import { filterRecords, importInputs, newRecord, sameLabel, updatedRecord, type FleetInput, type FleetRecord, type FleetRepository, type Label, type LabelKind } from './library';
+import { IndexedDbFleetRepository } from './repository';
+import { PurposePicker } from './PurposePicker';
+import { labelName } from './purposes';
+import { MetadataForm, type Metadata } from './MetadataForm';
+import { DeckEditor } from './DeckEditor';
+import { shipName } from './master';
 
-function Ship({ ship }: { ship: ShipView }) {
-  const known = findShip(ship.id);
-  const count = Math.max(known?.slots ?? 0, ...ship.items.filter(i => i.position !== 'ix').map(i => Number(i.position.slice(1))));
-  const positions = Array.from({ length: count }, (_, i) => `i${i + 1}`);
-  if (ship.items.some(i => i.position === 'ix')) positions.push('ix');
-  const ambiguous = ship.items.some(i => i.position !== 'ix' && (!known || Number(i.position.slice(1)) > known.slots));
-  return <article className="ship">
-    <div className="ship-heading"><span className="position">{ship.position}</span><h3>{shipName(ship.id)}</h3><span>Lv {ship.level ?? '未指定'}</span></div>
-    <p className="stats">艦ID {ship.id ?? '未指定'} · 運 {ship.luck ?? '未指定'} · HP {ship.hp ?? '未指定'} · 対潜 {ship.asw ?? '未指定'}</p>
-    {ambiguous && <p className="notice">通常枠外または枠数不明の装備があります。補強増設とは断定せず、元の位置を保持します。</p>}
-    {positions.length ? <ol className="items">{positions.map(position => {
-      const item = ship.items.find(i => i.position === position);
-      return <li key={position}><span className="slot">{position === 'ix' ? 'ix 増設' : position}</span><span>{item ? itemName(item.id) : '未指定'}</span>{item && !!item.id && <small>★{item.improvement} / 熟練 {item.proficiency ?? '未指定'}<br />装備ID {item.id}</small>}</li>;
-    })}</ol> : <p className="muted">装備の指定はありません。</p>}
-  </article>;
+function Registration({ deck, selected, context, onSave }: { deck: Deck; selected: FleetKey[]; context?: Label; onSave: (inputs: FleetInput[]) => Promise<void> }) {
+  const [metadata, setMetadata] = useState<Metadata>({ name: context ? `${context.name}の編成` : `${shipName(deck.fleets.flatMap(f => f.ships).find(s => s.id)?.id)}の編成`, memo: '', referenceUrls: [], labels: context ? [context] : [] });
+  const [mode, setMode] = useState<'set' | 'individual'>('set'); const [error, setError] = useState(''); const [saving, setSaving] = useState(false);
+  return <section className="panel" aria-label="編成登録"><h2>ライブラリに登録</h2><p className="muted">名前は変更しなくても保存できます。ラベル・メモは任意です。</p><MetadataForm value={metadata} onChange={setMetadata} /><label>登録単位<select aria-label="登録単位" value={mode} onChange={e => setMode(e.target.value as typeof mode)}><option value="set">選択艦隊を1つの編成セットにする</option><option value="individual">選択艦隊を1艦隊ずつ登録する</option></select></label>{error && <p className="error" role="alert">{error}</p>}<button disabled={saving || !selected.length} onClick={async () => { setSaving(true); try { await onSave(importInputs(deck, selected, mode, metadata)); } catch (e) { setError((e as Error).message); } finally { setSaving(false); } }}>{saving ? '保存中…' : 'ライブラリに保存'}</button></section>;
+}
+function download(raw: JsonObject) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(raw, null, 2)], { type: 'application/json' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'fleet-deck-v4.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function RecordDetail({ record, repository, onRefresh, onClose, onDirty }: { record: FleetRecord; repository: FleetRepository; onRefresh: () => Promise<void>; onClose: () => void; onDirty: (dirty: boolean) => void }) {
+  const [draft, setDraft] = useState(record); const [editing, setEditing] = useState(false); const [error, setError] = useState(''); const [editError, setEditError] = useState(''); const [busy, setBusy] = useState(false); const [status, setStatus] = useState('');
+  const raw = editing ? draft.deck : record.deck;
+  const deck = useMemo(() => parseDeck(JSON.stringify(raw)), [raw]);
+  useEffect(() => { onDirty(editing); return () => onDirty(false); }, [editing, onDirty]);
+  async function action(run: () => Promise<void>) { setBusy(true); setError(''); try { await run(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } }
+  return <section id="record-detail" className="panel record-detail" aria-label="編成詳細"><div className="section-heading"><h2>{record.name}</h2><button className="secondary" onClick={() => { if (!editing || confirm('保存していない変更を破棄して閉じますか？')) onClose(); }}>詳細を閉じる</button></div>
+    <p className="muted">更新 {new Date(record.updatedAt).toLocaleString('ja-JP')} · 第{deck.fleets.map(f => f.key.slice(1)).join('・第')}艦隊</p>
+    {error && <p role="alert" className="error">{error}</p>}{status && <p role="status">{status}</p>}
+    {editing ? <><MetadataForm value={draft} onChange={m => setDraft(d => ({ ...d, ...m }))} /><DeckEditor raw={draft.deck} onChange={deck => setDraft(d => ({ ...d, deck }))} onError={setEditError} />{editError && <p role="alert" className="error">{editError}</p>}<div className="actions"><button disabled={busy || !!editError} onClick={() => action(async () => { const next = updatedRecord(record, draft); await repository.putMany([{ record: next, expectedRevision: record.revision }]); setEditing(false); await onRefresh(); setStatus('変更を保存しました。'); })}>変更を保存</button><button disabled={busy} className="secondary" onClick={() => { if (confirm('保存していない変更を破棄しますか？')) { setDraft(record); setEditing(false); setEditError(''); } }}>編集を取り消す</button></div></> : <><div className="label-chips">{record.labels.map(l => <span className="tag" key={`${l.kind}:${l.key}`}>{labelName(l)}</span>)}{!record.labels.length && <span className="tag">未分類</span>}</div><p className="memo">{record.memo || 'メモはありません。'}</p>{record.referenceUrls.map(url => <p key={url}><a href={url} target="_blank" rel="noreferrer">{url}</a></p>)}<div className="actions"><button disabled={busy} onClick={() => { setDraft(record); setEditing(true); setStatus(''); }}>編成を編集</button><button className="secondary" disabled={busy} onClick={() => action(async () => { const copy = newRecord({ ...record, name: `${record.name.slice(0, 190)}（複製）` }); await repository.putMany([{ record: copy, expectedRevision: null }]); await onRefresh(); setStatus('複製を登録しました。'); })}>複製</button><button className="secondary danger" disabled={busy} onClick={() => { if (confirm(`「${record.name}」を削除しますか？元に戻せません。`)) void action(async () => { await repository.remove(record.id, record.revision); await onRefresh(); onClose(); }); }}>削除</button></div></>}
+    <DeckPreview deck={deck} />
+    <div className="actions"><button className="secondary" disabled={editing} onClick={() => download(record.deck)}>v4 JSONをダウンロード</button><button className="secondary" disabled={editing} onClick={() => action(async () => { await navigator.clipboard.writeText(exportOriginal(parseDeck(JSON.stringify(record.deck)))); setStatus('JSONをコピーしました。'); })}>JSONをコピー</button></div><details><summary>保存済みJSONを見る</summary><textarea aria-label="保存済みJSON" readOnly value={JSON.stringify(record.deck, null, 2)} /></details>
+  </section>;
 }
 export default function App() {
-  const [text, setText] = useState('');
-  const [deck, setDeck] = useState<Deck | null>(null);
-  const [selected, setSelected] = useState<FleetKey[]>([]);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const fileEpoch = useRef(0);
-  function load(source: string) {
-    try {
-      const result = parseDeck(source);
-      setDeck(result); setSelected(result.fleets.map(f => f.key)); setError('');
-    } catch (e) { setDeck(null); setError(e instanceof Error ? e.message : '読み込みに失敗しました。'); }
-  }
-  let output = '';
-  let outputError = '';
-  if (deck) {
-    try { output = exportSelected(deck, selected); } catch (e) { outputError = (e as Error).message; }
-  }
-  function download(content: string, filename: string) {
-    const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
-    const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-  return <>
-    <header><div className="header-inner"><span className="mark" aria-hidden="true">⚓</span><div><p className="eyebrow">KANCOLLE FLEET LIBRARY</p><h1>艦これ編成ライブラリ</h1></div><span className="badge">ローカル試作 · Phase 1</span></div></header>
-    <main>
-      <section className="intro"><p className="eyebrow">IMPORT & PREVIEW</p><h2>編成を読み込んで、確かめる。</h2><p>航海日誌拡張版・kcanotifyのデッキビルダー v4 JSONを取り込めます。</p><p className="muted">この試作はブラウザ内の一時表示です。再読み込みで消えます。編成の保存・ログイン・外部への送信は行いません。</p></section>
-      <section className="panel" aria-labelledby="import-title">
-        <div className="section-heading"><span className="step">01</span><h2 id="import-title">JSONを取り込む</h2></div>
-        <label htmlFor="deck-input">デッキビルダー v4 JSON（最大1 MiB）</label>
-        <textarea id="deck-input" spellCheck={false} value={text} placeholder={'{ "version": 4, "f1": { … } }'} onChange={e => { ++fileEpoch.current; setLoading(false); setText(e.target.value); setDeck(null); setError(''); }} />
-        <div className="actions"><button disabled={!text.trim() || loading} onClick={() => load(text)}>編成を読み込む</button><label className="file-label">JSONファイルを選択<input type="file" accept=".json,application/json" disabled={loading} onChange={async e => {
-          const file = e.target.files?.[0]; e.target.value = ''; if (!file) return;
-          const epoch = ++fileEpoch.current;
-          setLoading(true); setError('');
-          try {
-            if (file.size > MAX_BYTES) throw new Error('ファイルは1 MiB以下にしてください。');
-            const source = await file.text();
-            if (epoch !== fileEpoch.current) return;
-            setText(source); load(source);
-          } catch (e) { if (epoch === fileEpoch.current) setError(e instanceof Error ? e.message : 'ファイルを読めませんでした。'); }
-          finally { if (epoch === fileEpoch.current) setLoading(false); }
-        }} /></label></div>
-        {loading && <p role="status">ファイルを読み込んでいます…</p>}
-        {error && <p role="alert" className="error">{error}</p>}
-      </section>
-      {deck && <>
-        <section className="panel" aria-labelledby="preview-title">
-          <div className="section-heading"><span className="step">02</span><h2 id="preview-title">艦隊を選んで確認</h2></div>
-          <p role="status">{deck.fleets.length}艦隊を読み込みました。司令部Lv {String(deck.raw.hqlv ?? '未指定')}</p>
-          <fieldset><legend>表示・出力する艦隊（元の艦隊番号を保持）</legend><div className="fleet-choices">{deck.fleets.map(f => <label key={f.key}><input type="checkbox" checked={selected.includes(f.key)} onChange={e => setSelected(e.target.checked ? [...selected, f.key] : selected.filter(k => k !== f.key))} />第{f.key.slice(1)}艦隊 <small>{f.ships.filter(s => s.id).length}隻</small></label>)}</div></fieldset>
-          {deck.warnings.map(w => <p className="notice" key={w}>{w}</p>)}
-          {deck.fleets.filter(f => selected.includes(f.key)).map(f => <section className="fleet" key={f.key} aria-label={`第${f.key.slice(1)}艦隊`}><h3 className="fleet-title">第{f.key.slice(1)}艦隊 <small>{f.key}</small></h3>{!f.ships.length && <p>艦娘の指定はありません。</p>}<div className="ships">{Array.from({ length: Math.max(0, ...f.ships.map(s => Number(s.position.slice(1)))) }, (_, i) => {
-            const position = `s${i + 1}`; const ship = f.ships.find(s => s.position === position);
-            return ship ? <Ship key={position} ship={ship} /> : <div className="empty-slot" key={position}>{position} · 未指定の艦位置</div>;
-          })}</div></section>)}
-        </section>
-        <section className="panel" aria-labelledby="export-title"><div className="section-heading"><span className="step">03</span><h2 id="export-title">v4 JSONを出力</h2></div><p className="muted">空白・改行は整形します。値の型・未知項目・スロット位置は保持します。外部ツールへの実機取り込みは未確認です。</p>
-          {outputError && <p role="alert" className="notice">{outputError}</p>}
-          <div className="actions"><button disabled={!output} onClick={() => download(output, 'selected-deck-v4.json')}>選択艦隊をダウンロード</button><button className="secondary" onClick={() => download(exportOriginal(deck), 'original-deck-v4.json')}>原本全体をダウンロード</button></div>
-          {output && <details><summary>選択艦隊の出力JSONを見る</summary><textarea aria-label="出力JSON" value={output} readOnly /></details>}
-        </section>
-      </>}
-      <footer>非公式の個人制作アプリ · ゲーム運営・外部ツールとは無関係です。<br />マスター出典: <a href="https://github.com/antest1/kcanotify-gamedata">kcanotify-gamedata</a> / <a href="https://github.com/KC3Kai/kc3-translations">KC3Kai</a> · <a href={`${import.meta.env.BASE_URL}licenses/antest1.txt`}>MIT (antest1)</a> / <a href={`${import.meta.env.BASE_URL}licenses/KC3Kai.txt`}>MIT (KC3Kai)</a></footer>
-    </main>
-  </>;
+  const repository = useMemo(() => new IndexedDbFleetRepository(), []);
+  const [records, setRecords] = useState<FleetRecord[]>([]); const [ready, setReady] = useState(false); const [error, setError] = useState('');
+  const [tab, setTab] = useState<'all' | Exclude<LabelKind, 'custom'>>('all'); const [context, setContext] = useState<Label>(); const [unclassified, setUnclassified] = useState(false); const [search, setSearch] = useState(''); const [labelFilter, setLabelFilter] = useState('');
+  const [importing, setImporting] = useState(true); const [importKey, setImportKey] = useState(0); const [detailId, setDetailId] = useState<string>(); const [status, setStatus] = useState('');
+  const [dirty, setDirty] = useState(false);
+  const [detailSequence, setDetailSequence] = useState(0);
+  const canLeave = () => !dirty || confirm('保存していない入力・変更を破棄して移動しますか？');
+  useEffect(() => { if (!dirty) return; const handler = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; }; window.addEventListener('beforeunload', handler); return () => window.removeEventListener('beforeunload', handler); }, [dirty]);
+  useEffect(() => { if (detailId) document.getElementById('record-detail')?.scrollIntoView({ block: 'start' }); }, [detailId]);
+  async function refresh() { const rows = await repository.list(); setRecords(rows); }
+  async function reload() { try { const rows = await repository.list(); setRecords(rows); if (rows.length) setImporting(false); setReady(true); setError(''); } catch (e) { setError((e as Error).message); setReady(false); } }
+  useEffect(() => { void reload(); }, [repository]);
+  const labels = [...new Map(records.flatMap(r => r.labels).map(l => [`${l.kind}:${l.key}`, l])).values()];
+  const activeLabel = context ?? labels.find(l => `${l.kind}:${l.key}` === labelFilter);
+  const filtered = filterRecords(records, search, activeLabel, unclassified);
+  const detail = records.find(r => r.id === detailId);
+  return <><header><div className="header-inner"><span className="mark" aria-hidden="true">⚓</span><div><p className="eyebrow">KANCOLLE FLEET LIBRARY</p><h1>艦これ編成ライブラリ</h1></div><span className="badge">ローカル保存 · Phase 2</span></div></header><main>
+    <p className="notice">このブラウザに保存する試作版です。別端末には同期されません。ブラウザのデータ削除で失われます。クラウド接続はありません。</p>
+    <nav className="tabs" aria-label="目的別ナビゲーション">{([['map', '海域'], ['quest', '任務'], ['expedition', '遠征'], ['all', '全編成']] as const).map(([key, name]) => <button key={key} className={tab === key ? '' : 'secondary'} aria-current={tab === key ? 'page' : undefined} onClick={() => { if (!canLeave()) return; setDirty(false); setTab(key); setContext(undefined); setUnclassified(false); setLabelFilter(''); setDetailId(undefined); setImporting(false); setSearch(''); }}>{name}</button>)}</nav>
+    {error && <p role="alert" className="error">{error}</p>}
+    {!ready && !error && <p role="status">ライブラリを読み込んでいます…</p>}
+    {tab !== 'all' && <section className="panel" aria-label="目的を選択"><h2>{tab === 'map' ? '海域から取り出す' : tab === 'quest' ? '任務から取り出す' : '遠征から取り出す'}</h2><PurposePicker key={tab} kind={tab} selected={context} records={records} onSelect={l => { if (!canLeave()) return; setDirty(false); setContext(l); setDetailId(undefined); setImporting(false); setSearch(''); document.getElementById('record-list')?.scrollIntoView({ block: 'start' }); }} /></section>}
+    <section id="record-list" className="panel" aria-label="編成一覧"><div className="section-heading"><h2>{context ? labelName(context) : unclassified ? '未分類の編成' : '全編成'}</h2><span className="count">{filtered.length}件</span></div>
+      <div className="actions"><button disabled={!ready} onClick={() => { if (!canLeave()) return; setDirty(false); setImportKey(k => k + 1); setImporting(true); setDetailId(undefined); }}>編成を追加{context ? '（この目的）' : ''}</button><button className="secondary" onClick={() => { if (canLeave()) { setDirty(false); setDetailId(undefined); void reload(); } }}>一覧を再読み込み</button></div>
+      <div className="filters"><label className="grow">ライブラリ検索<input aria-label="ライブラリ検索" value={search} onChange={e => setSearch(e.target.value)} placeholder="編成名・ラベル・メモ" /></label>{!context && <><label>ラベル絞り込み<select aria-label="ラベル絞り込み" value={labelFilter} onChange={e => setLabelFilter(e.target.value)}><option value="">すべてのラベル</option>{labels.map(l => <option key={`${l.kind}:${l.key}`} value={`${l.kind}:${l.key}`}>{labelName(l)}</option>)}</select></label><label className="check"><input type="checkbox" checked={unclassified} onChange={e => setUnclassified(e.target.checked)} />未分類のみ</label></>}</div>
+      <div className="record-grid">{filtered.map(r => { const deck = parseDeck(JSON.stringify(r.deck)); return <button className="record-card secondary" key={r.id} onClick={() => { if (!canLeave()) return; setDirty(false); setDetailSequence(n => n + 1); setDetailId(r.id); setImporting(false); }}><strong>{r.name}</strong><span>{deck.fleets.map(f => `第${f.key.slice(1)}艦隊: ${f.ships.filter(s => s.id).map(s => shipName(s.id)).join('・') || '艦指定なし'}`).join(' / ')}</span><span className="label-chips">{r.labels.length ? r.labels.map(l => <span className="tag" key={`${l.kind}:${l.key}`}>{labelName(l)}</span>) : '未分類'}</span><span className="excerpt">{r.memo.slice(0, 100)}</span><small>更新 {new Date(r.updatedAt).toLocaleString('ja-JP')}</small></button>; })}</div>
+      {ready && !filtered.length && <p className="muted">該当する編成はありません。この目的から登録するか、未分類で保存できます。</p>}
+    </section>
+    {status && <p role="status">{status}</p>}
+    {detail && <RecordDetail key={`${detail.id}:${detail.revision}:${detailSequence}`} record={detail} repository={repository} onRefresh={refresh} onClose={() => setDetailId(undefined)} onDirty={setDirty} />}
+    {importing && <ImportPanel key={importKey} onDirty={setDirty} registration={(deck, selected) => <Registration key={JSON.stringify(deck.raw)} deck={deck} selected={selected} context={context} onSave={async inputs => {
+      if (!ready) throw new Error('保存領域を読み込めていません。既存データを確認してください。');
+      const created = inputs.map(input => newRecord(input)); await repository.putMany(created.map(record => ({ record, expectedRevision: null })));
+      setRecords(rows => [...rows, ...created]); setDirty(false); setImporting(false); setDetailId(created[0].id); setStatus(`${created.length}件の編成を登録しました。`);
+    }} />} />}
+    <footer>非公式の個人制作アプリ · マスター出典: <a href="https://github.com/antest1/kcanotify-gamedata">kcanotify-gamedata</a> / <a href="https://github.com/KC3Kai/kc3-translations">KC3Kai</a> · <a href={`${import.meta.env.BASE_URL}licenses/antest1.txt`}>MIT (antest1)</a> / <a href={`${import.meta.env.BASE_URL}licenses/KC3Kai.txt`}>MIT (KC3Kai)</a></footer>
+  </main></>;
 }

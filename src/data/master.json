@@ -13877,7 +13877,9 @@
       "displayId": "01",
       "areaId": 1,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 2,
@@ -13885,7 +13887,9 @@
       "displayId": "02",
       "areaId": 1,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 3,
@@ -13893,7 +13897,9 @@
       "displayId": "03",
       "areaId": 1,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 4,
@@ -13901,7 +13907,9 @@
       "displayId": "04",
       "areaId": 1,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 5,
@@ -13909,7 +13917,9 @@
       "displayId": "05",
       "areaId": 1,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 6,
@@ -13917,7 +13927,9 @@
       "displayId": "06",
       "areaId": 1,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 7,
@@ -13925,7 +13937,9 @@
       "displayId": "07",
       "areaId": 1,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 8,
@@ -13933,7 +13947,9 @@
       "displayId": "08",
       "areaId": 1,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 9,
@@ -13941,7 +13957,9 @@
       "displayId": "09",
       "areaId": 2,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 10,
@@ -13949,7 +13967,9 @@
       "displayId": "10",
       "areaId": 2,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 11,
@@ -13957,7 +13977,9 @@
       "displayId": "11",
       "areaId": 2,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 12,
@@ -13965,7 +13987,9 @@
       "displayId": "12",
       "areaId": 2,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 13,
@@ -13973,7 +13997,9 @@
       "displayId": "13",
       "areaId": 2,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 14,
@@ -13981,7 +14007,9 @@
       "displayId": "14",
       "areaId": 2,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 15,
@@ -13989,7 +14017,9 @@
       "displayId": "15",
       "areaId": 2,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 16,
@@ -13997,7 +14027,9 @@
       "displayId": "16",
       "areaId": 2,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 17,
@@ -14005,7 +14037,9 @@
       "displayId": "17",
       "areaId": 3,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 18,
@@ -14013,7 +14047,9 @@
       "displayId": "18",
       "areaId": 3,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 19,
@@ -14021,7 +14057,9 @@
       "displayId": "19",
       "areaId": 3,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 20,
@@ -14029,7 +14067,9 @@
       "displayId": "20",
       "areaId": 3,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 21,
@@ -14037,7 +14077,9 @@
       "displayId": "21",
       "areaId": 3,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 22,
@@ -14045,7 +14087,9 @@
       "displayId": "22",
       "areaId": 3,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 23,
@@ -14053,7 +14097,9 @@
       "displayId": "23",
       "areaId": 3,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 24,
@@ -14061,7 +14107,9 @@
       "displayId": "24",
       "areaId": 3,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 25,
@@ -14069,7 +14117,9 @@
       "displayId": "25",
       "areaId": 4,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 26,
@@ -14077,7 +14127,9 @@
       "displayId": "26",
       "areaId": 4,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 27,
@@ -14085,7 +14137,9 @@
       "displayId": "27",
       "areaId": 4,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 28,
@@ -14093,7 +14147,9 @@
       "displayId": "28",
       "areaId": 4,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 29,
@@ -14101,7 +14157,9 @@
       "displayId": "29",
       "areaId": 4,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 30,
@@ -14109,7 +14167,9 @@
       "displayId": "30",
       "areaId": 4,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 31,
@@ -14117,7 +14177,9 @@
       "displayId": "31",
       "areaId": 4,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 32,
@@ -14125,7 +14187,9 @@
       "displayId": "32",
       "areaId": 4,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 33,
@@ -14133,7 +14197,9 @@
       "displayId": "33",
       "areaId": 5,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 34,
@@ -14141,7 +14207,9 @@
       "displayId": "34",
       "areaId": 5,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 35,
@@ -14149,7 +14217,9 @@
       "displayId": "35",
       "areaId": 5,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 36,
@@ -14157,7 +14227,9 @@
       "displayId": "36",
       "areaId": 5,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 37,
@@ -14165,7 +14237,9 @@
       "displayId": "37",
       "areaId": 5,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 38,
@@ -14173,7 +14247,9 @@
       "displayId": "38",
       "areaId": 5,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 39,
@@ -14181,7 +14257,9 @@
       "displayId": "39",
       "areaId": 5,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 40,
@@ -14189,7 +14267,9 @@
       "displayId": "40",
       "areaId": 5,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 41,
@@ -14197,7 +14277,9 @@
       "displayId": "41",
       "areaId": 7,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 42,
@@ -14205,7 +14287,9 @@
       "displayId": "42",
       "areaId": 7,
       "damageType": 0,
-      "resetType": 1
+      "resetType": 1,
+      "combat": "normal",
+      "cycle": "monthly"
     },
     {
       "id": 43,
@@ -14213,7 +14297,9 @@
       "displayId": "43",
       "areaId": 7,
       "damageType": 1,
-      "resetType": 1
+      "resetType": 1,
+      "combat": "combat",
+      "cycle": "monthly"
     },
     {
       "id": 44,
@@ -14221,7 +14307,9 @@
       "displayId": "44",
       "areaId": 7,
       "damageType": 0,
-      "resetType": 1
+      "resetType": 1,
+      "combat": "normal",
+      "cycle": "monthly"
     },
     {
       "id": 45,
@@ -14229,7 +14317,9 @@
       "displayId": "45",
       "areaId": 7,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 46,
@@ -14237,7 +14327,9 @@
       "displayId": "46",
       "areaId": 7,
       "damageType": 2,
-      "resetType": 1
+      "resetType": 1,
+      "combat": "combat",
+      "cycle": "monthly"
     },
     {
       "id": 100,
@@ -14245,7 +14337,9 @@
       "displayId": "A1",
       "areaId": 1,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 101,
@@ -14253,7 +14347,9 @@
       "displayId": "A2",
       "areaId": 1,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 102,
@@ -14261,7 +14357,9 @@
       "displayId": "A3",
       "areaId": 1,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 103,
@@ -14269,7 +14367,9 @@
       "displayId": "A4",
       "areaId": 1,
       "damageType": 0,
-      "resetType": 1
+      "resetType": 1,
+      "combat": "normal",
+      "cycle": "monthly"
     },
     {
       "id": 104,
@@ -14277,7 +14377,9 @@
       "displayId": "A5",
       "areaId": 1,
       "damageType": 1,
-      "resetType": 1
+      "resetType": 1,
+      "combat": "combat",
+      "cycle": "monthly"
     },
     {
       "id": 105,
@@ -14285,7 +14387,9 @@
       "displayId": "A6",
       "areaId": 1,
       "damageType": 2,
-      "resetType": 1
+      "resetType": 1,
+      "combat": "combat",
+      "cycle": "monthly"
     },
     {
       "id": 110,
@@ -14293,7 +14397,9 @@
       "displayId": "B1",
       "areaId": 2,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 111,
@@ -14301,7 +14407,9 @@
       "displayId": "B2",
       "areaId": 2,
       "damageType": 0,
-      "resetType": 1
+      "resetType": 1,
+      "combat": "normal",
+      "cycle": "monthly"
     },
     {
       "id": 112,
@@ -14309,7 +14417,9 @@
       "displayId": "B3",
       "areaId": 2,
       "damageType": 0,
-      "resetType": 1
+      "resetType": 1,
+      "combat": "normal",
+      "cycle": "monthly"
     },
     {
       "id": 113,
@@ -14317,7 +14427,9 @@
       "displayId": "B4",
       "areaId": 2,
       "damageType": 1,
-      "resetType": 1
+      "resetType": 1,
+      "combat": "unknown",
+      "cycle": "monthly"
     },
     {
       "id": 114,
@@ -14325,7 +14437,9 @@
       "displayId": "B5",
       "areaId": 2,
       "damageType": 2,
-      "resetType": 1
+      "resetType": 1,
+      "combat": "combat",
+      "cycle": "monthly"
     },
     {
       "id": 115,
@@ -14333,7 +14447,9 @@
       "displayId": "B6",
       "areaId": 2,
       "damageType": 2,
-      "resetType": 1
+      "resetType": 1,
+      "combat": "combat",
+      "cycle": "monthly"
     },
     {
       "id": 131,
@@ -14341,7 +14457,9 @@
       "displayId": "D1",
       "areaId": 4,
       "damageType": 0,
-      "resetType": 0
+      "resetType": 0,
+      "combat": "normal",
+      "cycle": "regular"
     },
     {
       "id": 132,
@@ -14349,7 +14467,9 @@
       "displayId": "D2",
       "areaId": 4,
       "damageType": 1,
-      "resetType": 1
+      "resetType": 1,
+      "combat": "combat",
+      "cycle": "monthly"
     },
     {
       "id": 133,
@@ -14357,7 +14477,9 @@
       "displayId": "D3",
       "areaId": 4,
       "damageType": 2,
-      "resetType": 1
+      "resetType": 1,
+      "combat": "combat",
+      "cycle": "monthly"
     },
     {
       "id": 141,
@@ -14365,7 +14487,9 @@
       "displayId": "E1",
       "areaId": 5,
       "damageType": 2,
-      "resetType": 1
+      "resetType": 1,
+      "combat": "combat",
+      "cycle": "monthly"
     },
     {
       "id": 142,
@@ -14373,7 +14497,9 @@
       "displayId": "E2",
       "areaId": 5,
       "damageType": 2,
-      "resetType": 1
+      "resetType": 1,
+      "combat": "combat",
+      "cycle": "monthly"
     }
   ],
   "quests": [
@@ -16068,14 +16194,14 @@
       "id": "345",
       "code": "Cy1",
       "name": "演習ティータイム！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "346",
       "code": "Cy2",
       "name": "最精鋭！主力オブ主力、演習開始！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -16089,7 +16215,7 @@
       "id": "348",
       "code": "Cy3",
       "name": "「精鋭軽巡」演習！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -16103,7 +16229,7 @@
       "id": "350",
       "code": "Cy4",
       "name": "精鋭「第七駆逐隊」演習開始！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -16124,35 +16250,35 @@
       "id": "353",
       "code": "Cy5",
       "name": "「巡洋艦戦隊」演習！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "354",
       "code": "Cy6",
       "name": "「改装特務空母」任務部隊演習！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "355",
       "code": "Cy7",
       "name": "精鋭「第十五駆逐隊」第一小隊演習！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "356",
       "code": "Cy8",
       "name": "精鋭「第十九駆逐隊」演習！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "357",
       "code": "Cy9",
       "name": "「大和型戦艦」第一戦隊演習、始め！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -16187,7 +16313,7 @@
       "id": "362",
       "code": "Cy10",
       "name": "特型初代「第十一駆逐隊」演習スペシャル！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -16229,7 +16355,7 @@
       "id": "368",
       "code": "Cy11",
       "name": "「十六駆」演習！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -16250,21 +16376,21 @@
       "id": "371",
       "code": "Cy12",
       "name": "春です！「春雨」、演習しますっ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "372",
       "code": "Cy13",
       "name": "水上艦「艦隊防空演習」を実施せよ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "373",
       "code": "Cy14",
       "name": "「フランス艦隊」演習！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -16278,7 +16404,7 @@
       "id": "375",
       "code": "Cy15",
       "name": "「第三戦隊」第二小隊、演習開始！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -16292,7 +16418,7 @@
       "id": "377",
       "code": "Cy16",
       "name": "「第二駆逐隊(後期編成)」、練度向上！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -16586,7 +16712,7 @@
       "id": "434",
       "code": "Dy1",
       "name": "特設護衛船団司令部、活動開始！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -16600,35 +16726,35 @@
       "id": "436",
       "code": "Dy2",
       "name": "練習航海及び警備任務を実施せよ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "437",
       "code": "Dy3",
       "name": "小笠原沖哨戒線の強化を実施せよ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "438",
       "code": "Dy4",
       "name": "南西諸島方面の海上護衛を強化せよ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "439",
       "code": "Dy5",
       "name": "兵站強化遠征任務【基本作戦】",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "440",
       "code": "Dy6",
       "name": "兵站強化遠征任務【拡張作戦】",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -16642,7 +16768,7 @@
       "id": "442",
       "code": "Dy7",
       "name": "西方連絡作戦準備を実施せよ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -16656,7 +16782,7 @@
       "id": "444",
       "code": "Dy8",
       "name": "新兵装開発資材輸送を船団護衛せよ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -17174,14 +17300,14 @@
       "id": "654",
       "code": "Fy2",
       "name": "精鋭複葉機飛行隊の編成",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "655",
       "code": "Fy3",
       "name": "工廠フル稼働！新兵装を開発せよ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -17195,7 +17321,7 @@
       "id": "657",
       "code": "Fy1",
       "name": "新型兵装開発整備の強化",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -17363,7 +17489,7 @@
       "id": "681",
       "code": "Fy4",
       "name": "航空戦力の再編増強準備",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -17580,28 +17706,28 @@
       "id": "714",
       "code": "Gy1",
       "name": "「駆逐艦」の改修工事を実施せよ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "715",
       "code": "Gy2",
       "name": "続：「駆逐艦」の改修工事を実施せよ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "716",
       "code": "Gy3",
       "name": "「軽巡」級の改修工事を実施せよ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "717",
       "code": "Gy4",
       "name": "続：「軽巡」級の改修工事を実施せよ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -18336,14 +18462,14 @@
       "id": "904",
       "code": "By1",
       "name": "精鋭「十九駆」、躍り出る！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "905",
       "code": "By2",
       "name": "「海防艦」、海を護る！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -18392,7 +18518,7 @@
       "id": "912",
       "code": "By3",
       "name": "工作艦「明石」護衛任務",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -18406,7 +18532,7 @@
       "id": "914",
       "code": "By4",
       "name": "重巡戦隊、西へ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -18504,7 +18630,7 @@
       "id": "928",
       "code": "By5",
       "name": "歴戦「第十方面艦隊」、全力出撃！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -18616,35 +18742,35 @@
       "id": "944",
       "code": "By6",
       "name": "鎮守府近海海域の哨戒を実施せよ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "945",
       "code": "By7",
       "name": "南西方面の兵站航路の安全を図れ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "946",
       "code": "By8",
       "name": "空母機動部隊、出撃！敵艦隊を迎撃せよ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "947",
       "code": "By9",
       "name": "AL作戦",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "948",
       "code": "By10",
       "name": "機動部隊決戦",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -18819,7 +18945,7 @@
       "id": "973",
       "code": "By11",
       "name": "日英米合同水上艦隊、抜錨せよ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -18833,7 +18959,7 @@
       "id": "975",
       "code": "By12",
       "name": "精鋭「第十九駆逐隊」、全力出撃！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -19029,7 +19155,7 @@
       "id": "1005",
       "code": "By13",
       "name": "精強「第七駆逐隊」緊急出動！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -19078,7 +19204,7 @@
       "id": "1012",
       "code": "By14",
       "name": "鵜来型海防艦、静かな海を防衛せよ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -19120,7 +19246,7 @@
       "id": "1018",
       "code": "By15",
       "name": "「第三戦隊」第二小隊、鉄底海峡へ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -19309,7 +19435,7 @@
       "id": "1045",
       "code": "By16",
       "name": "「吹雪改三」抜錨します！見てくださいっ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -19344,14 +19470,14 @@
       "id": "1050",
       "code": "By17",
       "name": "「第九戦隊」抜錨！前線展開せよッ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "1051",
       "code": "By18",
       "name": "改装「1YB3H」旗艦、敵中を突破せよ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -19386,21 +19512,21 @@
       "id": "1103",
       "code": "Fy5",
       "name": "潜水艦強化兵装の量産",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "1104",
       "code": "Fy6",
       "name": "潜水艦電子兵装の量産",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
       "id": "1105",
       "code": "Fy7",
       "name": "夏の格納庫整備＆航空基地整備",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -19414,7 +19540,7 @@
       "id": "1107",
       "code": "Fy8",
       "name": "【鋼材輸出】基地航空兵力を増備せよ！",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -19505,7 +19631,7 @@
       "id": "1120",
       "code": "Fy9",
       "name": "【機種整理統合】新型戦闘機の量産計画",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -19526,7 +19652,7 @@
       "id": "1123",
       "code": "Fy10",
       "name": "改良三座水上偵察機の増備",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
@@ -19631,7 +19757,7 @@
       "id": "1138",
       "code": "Fy11",
       "name": "【高射装置量産】94式高射装置の追加配備",
-      "period": "unknown",
+      "period": "yearly",
       "source": "kcanotify"
     },
     {
