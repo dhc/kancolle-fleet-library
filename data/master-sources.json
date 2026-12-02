@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "sources": [
+    {
+      "repo": "antest1/kcanotify-gamedata",
+      "commit": "a2d635e2681bc4453eb47bf446b49f77a093e92f",
+      "license": "MIT",
+      "paths": [
+        "api_start2",
+        "files/quests-jp.json",
+        "LICENSE"
+      ]
+    },
+    {
+      "repo": "KC3Kai/kc3-translations",
+      "commit": "cab23436799eac8591fdd506a57c8068d10c9391",
+      "license": "MIT",
+      "paths": [
+        "data/jp/quests.json",
+        "LICENSE"
+      ]
+    }
+  ]
+}

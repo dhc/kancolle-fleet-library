@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "sources": [
+    {
+      "repo": "antest1/kcanotify-gamedata",
+      "commit": "a2d635e2681bc4453eb47bf446b49f77a093e92f",
+      "license": "MIT",
+      "paths": [
+        "api_start2",
+        "files/quests-jp.json",
+        "LICENSE"
+      ]
+    },
+    {
+      "repo": "KC3Kai/kc3-translations",
+      "commit": "cab23436799eac8591fdd506a57c8068d10c9391",
+      "license": "MIT",
+      "paths": [
+        "data/jp/quests.json",
+        "LICENSE"
+      ]
+    }
+  ],
+  "sourceFiles": [
+    {
+      "url": "https://raw.githubusercontent.com/antest1/kcanotify-gamedata/a2d635e2681bc4453eb47bf446b49f77a093e92f/api_start2",
+      "sha256": "69458ee64378a9a3658316fa55656e69c91759e76d19ccc2d68891b981b9b711"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/antest1/kcanotify-gamedata/a2d635e2681bc4453eb47bf446b49f77a093e92f/files/quests-jp.json",
+      "sha256": "a2bd1b141f4924dba8a0ebb3a61600475b26db63f315c9a95fb0f23e21d2c832"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/antest1/kcanotify-gamedata/a2d635e2681bc4453eb47bf446b49f77a093e92f/LICENSE",
+      "sha256": "d977d4787d10f656c2ac09618cb85bb231a4cb0bd736bd658a6f4f490fde300f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KC3Kai/kc3-translations/cab23436799eac8591fdd506a57c8068d10c9391/data/jp/quests.json",
+      "sha256": "5a47a1f3b659bfd684a22fe15a6f33ef470706609321983447d2bd18ae310a7f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/KC3Kai/kc3-translations/cab23436799eac8591fdd506a57c8068d10c9391/LICENSE",
+      "sha256": "08dd3d2f57c5a9b8e85851f5d0edcb555b66afdaa6b856f529f0931ef43435a8"
+    }
+  ],
+  "licenses": {
+    "antest1/kcanotify-gamedata": "d977d4787d10f656c2ac09618cb85bb231a4cb0bd736bd658a6f4f490fde300f",
+    "KC3Kai/kc3-translations": "08dd3d2f57c5a9b8e85851f5d0edcb555b66afdaa6b856f529f0931ef43435a8"
+  },
+  "sha256": "c91395403063636dc8748b4cb368e41c5e6d991cad2cfc761842bfbcbf8d51c3",
+  "counts": {
+    "ships": 1759,
+    "equipment": 742,
+    "shipTypes": 22,
+    "areas": 7,
+    "maps": 37,
+    "expeditions": 63,
+    "quests": 785
+  }
+}
