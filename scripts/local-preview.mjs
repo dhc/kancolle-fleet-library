@@ -1,0 +1,11 @@
+import { spawnSync, spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+const url = process.env.LOCAL_SUPABASE_URL ?? '';
+const key = process.env.LOCAL_SUPABASE_ANON_KEY;
+if (!key || !['127.0.0.1', 'localhost', '[::1]'].includes(new URL(url).hostname)) throw new Error('Real integration UI refuses non-loopback or missing Supabase settings.');
+const vite = fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url));
+const env = { ...process.env, VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key };
+const result = spawnSync(process.execPath, [vite, 'build', '--outDir', 'dist-local-test'], { env, stdio: 'inherit' });
+if (result.status !== 0) process.exit(result.status ?? 1);
+const child = spawn(process.execPath, [vite, 'preview', '--host', '127.0.0.1', '--port', '4180', '--strictPort', '--outDir', 'dist-local-test'], { env, stdio: 'inherit' });
+process.on('SIGTERM', () => child.kill()); process.on('SIGINT', () => child.kill()); child.on('exit', code => process.exit(code ?? 0));

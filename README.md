@@ -15,7 +15,7 @@ Phase 3の認証・クラウド保存・明示的移行・バックアップ復�
 
 公開接続情報を設定するとGoogleログインと本人用Supabaseライブラリを使用する。既存IndexedDBは別領域として残し、自動送信・削除しない。未設定時は従来のローカル試作。登録前の入力・下書きは再読み込みやアカウント切替で消える。
 
-**本番DBへのSQL適用と実Googleログインは未実施。** 組込みPostgreSQLのRLS・transaction試験と、模擬APIでのブラウザ試験は成功しているが、Docker未稼働により実Supabase HTTP試験は未確認。[Phase 3の検証結果・適用／確認手順](docs/phase-3.md)を参照。
+**本番DBへのSQL適用と実Googleログインは未実施。** Docker Desktop起動後、実ローカルSupabaseで直接HTTP API・RLS、SDK結合4件、PC／スマホ幅の実APIブラウザ2件を追加検証済み。[Phase 3の検証結果・適用／確認手順](docs/phase-3.md)を参照。
 
 ## クラウド設定
 
@@ -56,7 +56,7 @@ Viteの実起動URLは `http://127.0.0.1:5173/kancolle-fleet-library/` を確認
 - マスターは固定版で、最新の全ID・任務周期の網羅性は未確認。不明IDは削除せず表示する。
 - 任務周期は確認できたコードだけを分類し、単発・季節・コード不一致は未確認とする。遠征B4も根拠の食い違いがあるため交戦区分は未確認。[分類調査・制限事項](docs/phase-2.md)を参照。
 - 艦ID差し替え時も装備・Lv等を保持する。艦娘や装備の削除は当該オブジェクトの未知項目も削除するため確認が必要。基地航空隊は編集対象外。適合装備・遠征成功・制空等の計算は行わない。
-- 実スマートフォン、Safari／Firefox、作戦室・制空権シミュレータへの実取り込みは未確認。実Supabase HTTP経由のRLS・Google OAuth往復も未確認で、[再現手順](docs/phase-3.md)を用意している。本番適用・公開は別途承認が必要。
+- 実スマートフォン、Safari／Firefox、作戦室・制空権シミュレータへの実取り込みは未確認。実Google OAuth往復と本番redirect許可リストは未確認。実ローカルSupabase HTTP経由のRLS・JWT更新・アカウント分離は追加検証済み。本番適用・公開は別途承認が必要。
 
 ## 起動・検証
 Node.js 22.12以上（検証環境: 24.14.0）、npmを使用する。
@@ -82,7 +82,7 @@ npm run test:ui:cloud
 
 Phase 2検証結果（2026-12-03）: Phase 1を含むユニット43件、UI12件、型チェック・ビルド・マスター整合性チェック成功。UI試験はテスト用の独立したブラウザ領域に保存するので、通常の利用データは変更しない。
 
-Phase 3検証結果（2026-12-03）: ユニット61件（実PostgreSQLのmigration・RLS試験を含む）、ローカルUI14件、クラウド模擬UI6件、型チェック・ビルド・マスター整合性成功。`test:ui:cloud`はテスト用loopback接続と模擬Auth／API応答を使い、本番に接続しない。実HTTP試験はDocker未稼働で未実行。Docker利用可能な環境ではローカルCLI設定と`npm run test:api:local`を用いて再現する。
+Phase 3検証結果（2026-12-03）: ユニット61件（実PostgreSQLのmigration・RLS試験を含む）、ローカルUI14件、クラウド模擬UI6件、型チェック・ビルド・マスター整合性成功。`test:ui:cloud`は模擬応答の試験。さらにDocker Desktopを起動し、実ローカルSupabaseへの`test:api:local`、`test:integration:local`4件、`test:ui:local`2件が成功。後者2つはローカルAPI URLと公開キーの一時環境変数が必要で、[再現手順](docs/phase-3.md)を参照。どの結合試験も本番を接続先にしない。
 
 ## マスター
 生成済みデータを同梱しており、通常の開発・ビルド時に上流取得は不要。

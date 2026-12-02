@@ -93,3 +93,11 @@ Phase 2承認後、Supabase SDK、Google OAuth／認証状態、クラウドFlee
 | 未確認 | Docker engine未稼働でSupabase一式のHTTP API試験は未実行。実Google OAuth往復・redirect許可リスト・実端末／他ブラウザの組合せは未確認。成功扱いにしない |
 
 段階3の実装・ローカルSQL検証・手順作成は実施済み。ただし実Supabaseスタック／Googleとの結合確認を残し、本番運用可能とは判定しない。ユーザー側ではDocker利用可能環境でのHTTP試験、redirect URLの照合、SQLレビューと適用の明示承認、適用後の実Googleログインと2アカウント確認が必要。今回、本番SQL適用・OAuth設定変更・Pages公開・Phase 4以降の実装は行っていない。
+
+### Phase 3 追加結合試験（2026-12-03）
+
+ユーザー指示に従いDocker Desktop.exeをPowerShellから起動。`docker desktop start`は旧版CLIで未対応だったが、`docker info`でEngine 24.0.2／Linuxの正常稼働を確認した。GUI操作は不要。ローカルSupabase起動時にmigrationを適用し、実HTTP API試験一式、実SDK結合4件、PC／スマホ幅の実APIブラウザ2件が成功した。
+
+追加試験でanon／2ユーザーの権限分離、原子的保存・復元rollback、期待revision、JWT refresh、移行時の元DB保持、logout・アカウント切替、失敗時の入力保持を確認。再取得が遅い際の古いJSON出力を避けるため、編集終了のタイミングを再取得完了後へ修正し、遅延注入試験も実施した。
+
+**前項の「Docker未稼働で実HTTP未確認」は解消。** 実Google OAuth往復・本番redirect許可リスト・本番実設定との結合は引き続き未確認。合成emailユーザーでローカルGoTrueを検証したもので、Google側や本番Supabaseの設定変更・SQL適用はしていない。詳細・再現手順は[Phase 3実装記録](phase-3.md)に追記。Phase 4以降へは進めていない。

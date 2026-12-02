@@ -4,7 +4,7 @@
 
 AGENTS、要求仕様、基本設計、開発計画、Phase 1・2記録を参照。Google OAuth、Supabase adapter、DB migration／RLS／RPC、明示的なIndexedDB移行、ライブラリ全体バックアップと復元を実装。Phase 1・2の目的別検索・登録・編集操作は共通UIを使用する。
 
-**本番へのSQL適用・OAuth設定変更・Pages公開は実行していない。** ローカルDockerエンジンが未稼働のため、Supabase一式の直接HTTP API試験と実Googleログインは未確認。実行できたPostgreSQL試験・模擬APIブラウザ試験と区別して、以下に結果と再現手順を記録する。Phase 4以降の外部シミュレータ互換性や公開作業には着手していない。
+**本番へのSQL適用・OAuth設定変更・Pages公開は実行していない。** 初回実装時はDocker未稼働だったが、追加検証でDocker Desktopを起動し、実ローカルSupabaseの直接HTTP API・SDK・ブラウザ結合試験を実施した。実Google OAuth往復と本番redirect許可リストの照合は未確認。各検証の範囲を以下に区別する。Phase 4以降には着手していない。
 
 ## 認証とデータ分離（R12・R15）
 
@@ -59,9 +59,27 @@ user_idはクライアント値を使用せず、RPCのauth.uid()から決定。
 
 両幅の模擬クラウド画面をスクリーンショットで目視確認。試験用データ・画面は合成データでありGitに登録しない。依存追加時のnpm auditは脆弱性0件。
 
-## 未実行の検証とローカル再現手順
+## Docker起動後の追加結合試験（2026-12-03）
 
-Docker client 24.0.2はあるがDocker engineのnamed pipeがなく、`docker version`と`npm exec supabase -- start`で未稼働を確認した。Supabase CLI 3.5.0を開発依存として導入、`supabase/config.jsonc`を用意したが、実スタックは起動できていない。**実HTTP APIのRLS、GoTrueのJWT／refresh連携、実Googleログインは未確認**であり成功扱いにしない。管理者キー・本番DBパスワードは取得していない。
+ユーザー指示に基づきWindowsで起動を実施。Docker client 24.0.2には`docker desktop start`がなく、既存の`C:\Program Files\Docker\Docker\Docker Desktop.exe`を`Start-Process -WindowStyle Hidden`で起動した。約10秒後の`docker info`でEngine 24.0.2／Linuxを確認。追加のGUI操作は不要だった。Docker設定へのアクセスにはCodexの制限外実行を使用したが、WindowsのRunAsによる管理者起動は行っていない。
+
+`npm exec supabase -- start`でこのリポジトリ専用スタックを起動し、初期化時に既存migrationのローカル適用を確認。PostgreSQL 17.12.0.006、GoTrue v2.199.0、PostgREST v16.6、Kong 2.8.1を使用。初回のイメージ取得には一時的レート制限があったが、CLIの再試行で成功した。本番とのlinkや本番SQL実行はない。既存DBのresetも行っていない。
+
+| 追加検証 | 実施結果 |
+|---|---|
+| `npm run test:api:local` | **実HTTP成功**。ローカル公開キーと合成2ユーザーで、anon全CRUD／RPC拒否、別ユーザーの直接REST読み取り不可・更新削除拒否、所有者のサーバー決定、原子的rollback、revision競合、cascadeを確認 |
+| `npm run test:integration:local` | **4件成功**。実GoTrue＋PostgREST＋PostgreSQLと製品のSupabase adapterで、保存・読込・編集・raw保持・本人backup、復元競合・通信失敗保護・既存置換rollback、別ユーザーへの同一ID復元とスキップ／複製、refresh／logout／同一SDK clientのユーザー切替を確認 |
+| `npm run test:ui:local` | **PC1280×900／スマホ375×812の2件成功**。実ローカルAPIを使用し、期限切れ扱いのセッションからの実refresh、明示IndexedDB移行、編集競合時の入力保持、編集後JSONの一致、バックアップ／復元と通信切断時の保護、logout・別ユーザーの空ライブラリ・明示的な別ユーザーへの復元、元IndexedDB非削除を確認 |
+
+ブラウザの成功応答は模擬していない。通信切断・遅延だけを試験中に注入し、失敗前後の正本は実APIから再照合した。GoogleログインUIや本番Authへの接続は使用せず、Node側でローカルの合成emailユーザーの正規セッションを発行し、ブラウザへ渡している。製品にパスワードログインUIを追加したものではない。
+
+遅い回線で保存直後の再取得が完了する前に古いJSONを出力し得る順序をコード確認で見つけ、編集画面を閉じるのを再取得完了後へ変更。実ブラウザ試験で再取得を500ms遅延させ、その間は出力が無効で、完了後は編集後のJSONになることを確認した。
+
+試験の接続先はloopbackに制限し、CLI statusからローカルの公開キーだけを一時的に渡した。認証セッション・パスワード・キーをGitや試験レポートに記録しない。生成した合成編成は各試験の合成ユーザー本人として削除した。合成Authユーザーとローカルスタックは検証用領域に残る。
+
+## ローカル再現手順
+
+初回実装時にはDocker engineのnamed pipeがなく実スタックを起動できなかったが、上記の追加作業で解消した。Supabase CLI 3.5.0と`supabase/config.jsonc`を使用する。管理者キー・本番DBパスワードを試験に使用しない。実Google OAuthは引き続き未確認。
 
 Dockerを利用できる環境で、ユーザーが次を実行する。CLIはlockfileのv3を使用する（旧版の`--local`等を混ぜない）。これはローカル専用スタックで、本番とのlinkは不要。
 
@@ -78,6 +96,8 @@ npm exec supabase -- db reset --no-seed
 $env:LOCAL_SUPABASE_URL = 'http://127.0.0.1:54321'
 $env:LOCAL_SUPABASE_ANON_KEY = '<ローカルの公開キー>'
 npm run test:api:local
+npm run test:integration:local
+npm run test:ui:local
 Remove-Item Env:LOCAL_SUPABASE_ANON_KEY
 Remove-Item Env:LOCAL_SUPABASE_URL
 ```
@@ -103,4 +123,4 @@ Remove-Item Env:LOCAL_SUPABASE_URL
 
 参考: [Google OAuth](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)、[PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow)、[RLS](https://supabase.com/docs/guides/database/postgres/row-level-security)、[CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)。
 
-残課題は上記の実Supabase HTTP／Google OAuth／redirect許可リストの照合、実端末・他ブラウザ、SDK refreshとプロジェクト実設定の組合せ、ネットワーク不明結果の運用確認。実際の成功を確認するまでは本番運用可能とは判定しない。Phase 4以降へは進めていない。
+残課題は実Google OAuth／本番redirect許可リストの照合、実端末・他ブラウザ、本番プロジェクト実設定との組合せ、ネットワーク不明結果の運用確認。ローカルのHTTP・JWT／refresh・アカウント分離は追加検証済みだが、本番運用可能とは判定しない。Google OAuthのローカル往復には別途Google側のcallbackとローカルprovider設定が必要で、秘密情報取得・設定変更は行っていない。Phase 4以降へは進めていない。
