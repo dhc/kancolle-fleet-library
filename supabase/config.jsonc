@@ -1,0 +1,19 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "kancolle-fleet-library",
+  "api": { "enabled": true, "port": 54321, "schemas": ["public"], "extra_search_path": ["public", "extensions"], "max_rows": 1000 },
+  "db": { "port": 54322, "shadow_port": 54320, "major_version": 17, "migrations": { "enabled": true, "schema_paths": [] }, "seed": { "enabled": false, "sql_paths": [] } },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:5173/kancolle-fleet-library/",
+    "additional_redirect_urls": ["http://localhost:5173/kancolle-fleet-library/", "http://127.0.0.1:4173/kancolle-fleet-library/"],
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": false,
+    "email": { "enabled": true, "enable_confirmations": false }
+  },
+  "studio": { "enabled": false },
+  "storage": { "enabled": false },
+  "realtime": { "enabled": false },
+  "analytics": { "enabled": false },
+  "edge_runtime": { "enabled": false }
+}

@@ -23,10 +23,11 @@ export class IndexedDbFleetRepository implements FleetRepository {
       tx.onabort = () => { db.close(); reject(new Error('ローカルデータを読み込めませんでした。')); };
     });
   }
-  async putMany(writes: Write[]): Promise<void> {
+  async putMany(writes: Write[]): Promise<FleetRecord[]> {
     if (new Set(writes.map(w => w.record.id)).size !== writes.length) throw new Error('保存対象が重複しています。');
     writes.forEach(w => validateRecord(w.record));
     await this.mutate(writes.map(w => ({ id: w.record.id, expected: w.expectedRevision, record: w.record })));
+    return writes.map(w => structuredClone(w.record));
   }
   async remove(id: string, expectedRevision: number): Promise<void> { await this.mutate([{ id, expected: expectedRevision }]); }
   private async mutate(changes: { id: string; expected: number | null; record?: FleetRecord }[]) {

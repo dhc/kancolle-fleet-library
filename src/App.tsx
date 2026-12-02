@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import ImportPanel, { DeckPreview } from './ImportPanel';
 import { exportOriginal, parseDeck, type Deck, type FleetKey, type JsonObject } from './deck';
 import { filterRecords, importInputs, newRecord, sameLabel, updatedRecord, type FleetInput, type FleetRecord, type FleetRepository, type Label, type LabelKind } from './library';
@@ -8,6 +8,7 @@ import { labelName } from './purposes';
 import { MetadataForm, type Metadata } from './MetadataForm';
 import { DeckEditor } from './DeckEditor';
 import { shipName } from './master';
+import { BackupPanel } from './BackupPanel';
 
 function Registration({ deck, selected, context, onSave }: { deck: Deck; selected: FleetKey[]; context?: Label; onSave: (inputs: FleetInput[]) => Promise<void> }) {
   const [metadata, setMetadata] = useState<Metadata>({ name: context ? `${context.name}の編成` : `${shipName(deck.fleets.flatMap(f => f.ships).find(s => s.id)?.id)}の編成`, memo: '', referenceUrls: [], labels: context ? [context] : [] });
@@ -32,25 +33,29 @@ function RecordDetail({ record, repository, onRefresh, onClose, onDirty }: { rec
     <div className="actions"><button className="secondary" disabled={editing} onClick={() => download(record.deck)}>v4 JSONをダウンロード</button><button className="secondary" disabled={editing} onClick={() => action(async () => { await navigator.clipboard.writeText(exportOriginal(parseDeck(JSON.stringify(record.deck)))); setStatus('JSONをコピーしました。'); })}>JSONをコピー</button></div><details><summary>保存済みJSONを見る</summary><textarea aria-label="保存済みJSON" readOnly value={JSON.stringify(record.deck, null, 2)} /></details>
   </section>;
 }
-export default function App() {
-  const repository = useMemo(() => new IndexedDbFleetRepository(), []);
+export default function App({ repository: supplied, cloud = false, onDirty }: { repository?: FleetRepository; cloud?: boolean; onDirty?: (value: boolean) => void } = {}) {
+  const repository = useMemo(() => supplied ?? new IndexedDbFleetRepository(), [supplied]);
   const [records, setRecords] = useState<FleetRecord[]>([]); const [ready, setReady] = useState(false); const [error, setError] = useState('');
   const [tab, setTab] = useState<'all' | Exclude<LabelKind, 'custom'>>('all'); const [context, setContext] = useState<Label>(); const [unclassified, setUnclassified] = useState(false); const [search, setSearch] = useState(''); const [labelFilter, setLabelFilter] = useState('');
   const [importing, setImporting] = useState(true); const [importKey, setImportKey] = useState(0); const [detailId, setDetailId] = useState<string>(); const [status, setStatus] = useState('');
   const [dirty, setDirty] = useState(false);
   const [detailSequence, setDetailSequence] = useState(0);
+  const pendingRegistration = useRef<{ fingerprint: string; records: FleetRecord[] } | null>(null);
+  useEffect(() => { onDirty?.(dirty); return () => onDirty?.(false); }, [dirty, onDirty]);
   const canLeave = () => !dirty || confirm('保存していない入力・変更を破棄して移動しますか？');
   useEffect(() => { if (!dirty) return; const handler = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; }; window.addEventListener('beforeunload', handler); return () => window.removeEventListener('beforeunload', handler); }, [dirty]);
   useEffect(() => { if (detailId) document.getElementById('record-detail')?.scrollIntoView({ block: 'start' }); }, [detailId]);
   async function refresh() { const rows = await repository.list(); setRecords(rows); }
   async function reload() { try { const rows = await repository.list(); setRecords(rows); if (rows.length) setImporting(false); setReady(true); setError(''); } catch (e) { setError((e as Error).message); setReady(false); } }
   useEffect(() => { void reload(); }, [repository]);
+  useEffect(() => { const listener = () => { if (!dirty && document.visibilityState === 'visible') void reload(); }; window.addEventListener('focus', listener); return () => window.removeEventListener('focus', listener); }, [repository, dirty]);
   const labels = [...new Map(records.flatMap(r => r.labels).map(l => [`${l.kind}:${l.key}`, l])).values()];
   const activeLabel = context ?? labels.find(l => `${l.kind}:${l.key}` === labelFilter);
   const filtered = filterRecords(records, search, activeLabel, unclassified);
   const detail = records.find(r => r.id === detailId);
-  return <><header><div className="header-inner"><span className="mark" aria-hidden="true">⚓</span><div><p className="eyebrow">KANCOLLE FLEET LIBRARY</p><h1>艦これ編成ライブラリ</h1></div><span className="badge">ローカル保存 · Phase 2</span></div></header><main>
-    <p className="notice">このブラウザに保存する試作版です。別端末には同期されません。ブラウザのデータ削除で失われます。クラウド接続はありません。</p>
+  return <><header><div className="header-inner"><span className="mark" aria-hidden="true">⚓</span><div><p className="eyebrow">KANCOLLE FLEET LIBRARY</p><h1>艦これ編成ライブラリ</h1></div><span className="badge">{cloud ? 'クラウド保存' : 'ローカル保存'} · Phase 3</span></div></header><main>
+    <p className="notice">{cloud ? 'ログイン中のアカウントのクラウドライブラリです。ローカルデータは自動移行・削除しません。' : 'このブラウザに保存するローカル試作です。別端末には同期されません。ブラウザのデータ削除で失われます。クラウド保存とは別領域です。'}</p>
+    <BackupPanel repository={repository} cloud={cloud} locked={dirty} onChanged={reload} />
     <nav className="tabs" aria-label="目的別ナビゲーション">{([['map', '海域'], ['quest', '任務'], ['expedition', '遠征'], ['all', '全編成']] as const).map(([key, name]) => <button key={key} className={tab === key ? '' : 'secondary'} aria-current={tab === key ? 'page' : undefined} onClick={() => { if (!canLeave()) return; setDirty(false); setTab(key); setContext(undefined); setUnclassified(false); setLabelFilter(''); setDetailId(undefined); setImporting(false); setSearch(''); }}>{name}</button>)}</nav>
     {error && <p role="alert" className="error">{error}</p>}
     {!ready && !error && <p role="status">ライブラリを読み込んでいます…</p>}
@@ -65,7 +70,9 @@ export default function App() {
     {detail && <RecordDetail key={`${detail.id}:${detail.revision}:${detailSequence}`} record={detail} repository={repository} onRefresh={refresh} onClose={() => setDetailId(undefined)} onDirty={setDirty} />}
     {importing && <ImportPanel key={importKey} onDirty={setDirty} registration={(deck, selected) => <Registration key={JSON.stringify(deck.raw)} deck={deck} selected={selected} context={context} onSave={async inputs => {
       if (!ready) throw new Error('保存領域を読み込めていません。既存データを確認してください。');
-      const created = inputs.map(input => newRecord(input)); await repository.putMany(created.map(record => ({ record, expectedRevision: null })));
+      const fingerprint = `${importKey}:${JSON.stringify(inputs)}`;
+      if (pendingRegistration.current?.fingerprint !== fingerprint) pendingRegistration.current = { fingerprint, records: inputs.map(input => newRecord(input)) };
+      const created = await repository.putMany(pendingRegistration.current.records.map(record => ({ record, expectedRevision: null })));
       setRecords(rows => [...rows, ...created]); setDirty(false); setImporting(false); setDetailId(created[0].id); setStatus(`${created.length}件の編成を登録しました。`);
     }} />} />}
     <footer>非公式の個人制作アプリ · マスター出典: <a href="https://github.com/antest1/kcanotify-gamedata">kcanotify-gamedata</a> / <a href="https://github.com/KC3Kai/kc3-translations">KC3Kai</a> · <a href={`${import.meta.env.BASE_URL}licenses/antest1.txt`}>MIT (antest1)</a> / <a href={`${import.meta.env.BASE_URL}licenses/KC3Kai.txt`}>MIT (KC3Kai)</a></footer>

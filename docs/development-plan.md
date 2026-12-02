@@ -78,3 +78,18 @@ Phase 1承認後、段階2を実装。**完了条件「ローカル試作で登�
 | 検証 | ユニット43件・UI12件（Phase 1の全試験を含む）、型チェック・build・マスター整合性成功。PC／スマホ幅の画面も目視確認 |
 
 主な残課題はローカル保存の端末間同期不可、任務周期の未確認項目、B4の根拠確認、基地航空隊の編集と未知メタデータの部分選択、実端末・他ブラウザ・外部シミュレータ実機互換性。Auth・クラウド・バックアップ復元は段階3以降に残す。今回はPhase 3以降、本番Supabase変更、GitHub Pages公開を実施しない。検証済み成果物をユーザー指示に基づきコミット・pushする。
+
+## Phase 3 実施結果（2026-12-03）
+
+Phase 2承認後、Supabase SDK、Google OAuth／認証状態、クラウドFleetRepository、migration SQL・RLS・明示API権限、transactionによる編成＋ラベル保存、revision競合防止、明示的IndexedDB移行、バックアップ／復元、アカウント世代分離を実装した。SQL・適用手順・Google確認手順は[Phase 3実装記録](phase-3.md)に記載。
+
+| 完了条件・依頼項目 | 実施結果 |
+|---|---|
+| ユーザー分離・保存・復元 | 組込みPostgreSQLで実migrationを適用し、anon／2ユーザー、全CRUD権限、RLS・WITH CHECK・複合FK、原子性、競合、置換復元失敗時のrollbackを検証 |
+| 認証・アカウント切替 | 実SDK＋模擬Auth／APIのブラウザ試験でGoogle PKCE開始、本人backup、ログアウト・別ユーザー切替、ログアウト通信失敗、IndexedDB非削除を確認。世代チェックとJWT固定で旧操作の新アカウント混入を防止 |
+| 試験結果 | ユニット61件、ローカルUI14件、クラウド模擬UI6件成功。型チェック・build・マスター整合性成功。Phase 1・2の全回帰を含む |
+| URL確認 | 実Vite起動で127.0.0.1:5173＋base pathを確認。公開Auth設定でGoogle有効は確認済みだが、redirect許可リストは非公開で未確認 |
+| SQL・手順 | migration、ローカルCLI設定、直接HTTP試験スクリプト、本番適用前のレビュー／既存表確認／権限確認、Googleログイン確認手順を用意 |
+| 未確認 | Docker engine未稼働でSupabase一式のHTTP API試験は未実行。実Google OAuth往復・redirect許可リスト・実端末／他ブラウザの組合せは未確認。成功扱いにしない |
+
+段階3の実装・ローカルSQL検証・手順作成は実施済み。ただし実Supabaseスタック／Googleとの結合確認を残し、本番運用可能とは判定しない。ユーザー側ではDocker利用可能環境でのHTTP試験、redirect URLの照合、SQLレビューと適用の明示承認、適用後の実Googleログインと2アカウント確認が必要。今回、本番SQL適用・OAuth設定変更・Pages公開・Phase 4以降の実装は行っていない。

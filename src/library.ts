@@ -9,7 +9,7 @@ export interface FleetInput { name: string; deck: JsonObject; memo: string; refe
 export interface Write { record: FleetRecord; expectedRevision: number | null }
 export interface FleetRepository {
   list(): Promise<FleetRecord[]>;
-  putMany(writes: Write[]): Promise<void>;
+  putMany(writes: Write[]): Promise<FleetRecord[]>;
   remove(id: string, expectedRevision: number): Promise<void>;
 }
 export function customLabel(name: string): Label {
