@@ -65,7 +65,7 @@ Dashboardで対象project refを`.env.example`の公開接続先と照合する�
 
 | 項目 | 結果 | エラー／観察（秘密値なし） |
 |---|---|---|
-| OAuth: 元URLへ復帰・ログイン表示・再読込維持 | 未確認 | |
+| OAuth: 元URLへ復帰・ログイン表示・再読込維持 | 成功（2026-12-04、PCローカルURL） | 実Googleをユーザー操作。AIが復帰・再読込維持を確認。DB読込エラーは別途残る |
 | HTTPS: PC／実iPhone、TLS警告なし | 未確認 | |
 | SQL: 既存物・backup・適用後RLS | 未確認 | |
 | PC: JSON登録・3目的・再読込 | 未確認 | |
