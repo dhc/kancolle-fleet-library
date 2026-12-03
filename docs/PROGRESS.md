@@ -4,7 +4,7 @@
 
 ## 現在の開発フェーズ
 
-Phase 5: 受入準備は承認済みで、実環境での受入を優先して進行中。開始時HEADはf057b35、前回の準備文書・Linux再現ファイルの未コミット差分と本書を照合済み。今回、その成果物のコミット・pushが明示承認された。公開workflowは起動しない。
+Phase 5: 受入準備は承認済みで、実環境での受入を優先して進行中。開始時HEADはf057b35、前回の準備文書・Linux再現ファイルの未コミット差分と本書を照合済み。受入準備・操作票・非阻害残課題台帳をcommit 5091a56としてorigin/mainへpush済み。公開workflowは起動しない。
 
 本番SQL適用、OAuth設定変更、リポジトリPublic化、Pages実公開は未承認で実行禁止。Phase 5の本番変更・公開は未着手。今回の変更はローカルの受入準備として記録する。
 
@@ -17,6 +17,8 @@ Phase 5: 受入準備は承認済みで、実環境での受入を優先して�
 - 今回: Tailscale CLI導入済み、Running・本人Online・MagicDNS有効・Serve設定なしを確認。ループバックpreviewの追加許可Host=200／無関係Host=403を確認。HTTPSは未開通。
 - 今回: 実アプリから実Googleアカウント選択へ到達。実戻り先要求は127.0.0.1:5173＋base、Google callbackは設定Supabaseの/auth/v1/callbackを確認。認証画面はユーザーへ引継ぎ、state・アカウント情報・tokenは記録しない。
 - 今回: docs/acceptance-operator.mdにユーザーの操作順・結果票、docs/backlog.mdに非阻害残課題を記録。
+- 今回: 受入準備一式を5091a56としてpush成功。GitHub connectorで同commitのpush起動Actionsが0件であることを確認。公開workflowは起動していない。
+- 今回: 手動限定workflow検証2件成功、ステージ済み／履歴129 blobの秘密情報パターン監査成功。migrationのworking／Git双方のSHA-256が操作票記載値と一致することを確認。
 
 以下はPhase 4までの完了済み記録。
 
@@ -33,7 +35,7 @@ Phase 5: 受入準備は承認済みで、実環境での受入を優先して�
 - 実Googleはアカウント選択画面へ到達し、ユーザー操作待ち。127.0.0.1:5173のdevを今回起動している（公開接続値のみ、loopback限定）。元URLへ戻ったら画面の認証表示とDBエラーを別々に確認する。セッション確立は未確認。
 - HTTPS開通は承認待ち。TailscaleはRunning／本人Online／MagicDNS有効／既存Serveなし。実DNS名はCLIから再取得し、Gitへ個人端末名を固定しない。
 - 本番SQLは未承認。既存物・backupをユーザーの管理画面で確認してから適用内容の個別承認へ進む。
-- 受入準備・操作票・残課題台帳をコミット・pushする。
+- HTTPSの承認対象は、CLIから得た本人のMagicDNS URLの443を127.0.0.1:4182へ転送するtailnet内限定のServe。Funnel・OAuth変更・SQL・Pages公開は含めず、未開通。証明書等の未承認設定要求があれば止める。
 
 ## テスト実施状況
 
@@ -58,7 +60,7 @@ Phase 5: 受入準備は承認済みで、実環境での受入を優先して�
 
 ## 次に実施すべき作業
 
-1. 再開時はf057b35／ローカル差分／本書を照合。受入準備のLinux成功を実Google・実iPhone・本番・Actions deployの成功へ読み替えない。
+1. 再開時はgit logとorigin/main（受入準備成果物5091a56＋本書更新）／ローカル差分／本書を照合。受入準備のLinux成功を実Google・実iPhone・本番・Actions deployの成功へ読み替えない。
 2. ユーザーが実URL／限定HTTPS方式・Private配信条件・ライセンス方針を確認。HTTPS開通とOAuth許可URL変更が必要なら各内容を確認し承認する。許可済みPC URLならSQLを待たずOAuth単独を本人操作で確認できる。
 3. 本番の既存物・backup／復旧可能性をユーザーが確認してから、対象projectとSQLの適用を個別承認。SQL未適用の保存試験は行わない。
 4. SQL適用後、PC登録→実iPhoneの同一アカウント目的逆引き・参照・実コピー→別アカウント不可視を最優先で受入。結果を記録する。
