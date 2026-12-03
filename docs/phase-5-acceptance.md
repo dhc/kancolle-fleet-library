@@ -208,3 +208,9 @@ TLS警告なし、`window.isSecureContext`がtrue、base配下のJS/CSS／licens
 ユーザーが共有JSONを登録し、海域・任務・遠征の3ラベルを付与した。詳細表示にエラーなしとのユーザー報告後、AIが詳細の3ラベルと、再読込して取得完了後も登録名・3ラベルが残ることを確認。C1のPC登録・分類・再取得は成功。実データ原本はGitへ保存していない。実スマートフォンの逆引き・構成照合・実clipboard、Google Bの不可視性は未確認。
 
 実スマートフォン接続の事前準備として、公開接続値のbuildと127.0.0.1:4182のpreviewを準備し、実MagicDNSのHost許可200／未許可Host403を確認。Tailscaleは接続済み・MagicDNS有効・Serve設定なし。HTTPSの個別承認はまだなく、Serve未開通。OAuth等の設定も変更していない。
+
+## 2026-12-04 限定HTTPS開通と次の承認
+
+個別承認後、ユーザーによるServe有効化を経てtailnet内限定のHTTPS443→127.0.0.1:4182が開通した。PCで証明書検証付き200とブラウザのアプリ表示を確認。Funnelは使用せず、実iPhoneの到達性は未確認。
+
+URL Configurationを読み取り確認したところ、Site URLは既存GitHub URL、Redirect URLsは同GitHub URLとhttp://localhost:5173/のみで、新しい限定HTTPS URLは未登録だった。次の個別承認は、本人MagicDNS origin＋/kancolle-fleet-library/を完全一致で1件追加すること。既存URL・Site URL・Google Cloud設定を変更せず、設定変更はまだ行っていない。承認後にHTTPSからの実Google復帰、実スマートフォンの受入を進める。

@@ -6,7 +6,7 @@
 
 Phase 5: 受入準備は承認済みで、実環境での受入を優先して進行中。開始時HEADはf057b35、前回の準備文書・Linux再現ファイルの未コミット差分と本書を照合済み。受入準備・操作票・非阻害残課題台帳をcommit 5091a56としてorigin/mainへpush済み。公開workflowは起動しない。
 
-本番SQLは2026-12-04に個別承認に基づき適用済み。docs/production-migration.md参照。HTTPSのtailnet内限定開通も2026-12-04に個別承認済みだが、Serve有効化の本人操作待ちで未開通。OAuth設定変更、リポジトリPublic化、Pages実公開は未承認で実行禁止。
+本番SQLは2026-12-04に個別承認に基づき適用済み。docs/production-migration.md参照。HTTPSのtailnet内限定開通は2026-12-04に個別承認・本人によるServe有効化を経て完了。PCの証明書検証付きHTTPS200を確認済み。OAuth設定変更、リポジトリPublic化、Pages実公開は未承認で実行禁止。
 
 ## 完了済みタスク
 
@@ -107,3 +107,11 @@ HTTPS転送先の事前準備として公開接続値でbuild成功。localhost�
 `tailscale serve --https=443 http://127.0.0.1:4182`をフォアグラウンドで実行したが、tailnet側でServe未有効のため有効化待ちとなった。Tailscaleが提示する有効化ページを確認用ブラウザへ開くとsign-in画面だった。ユーザーに通常のTailscaleアカウントでログインしてもらい、その後の有効化画面の内容を確認する。現段階ではHTTPS開通成功・TLS証明書成功と扱わない。有効化URLのnode IDや認証情報はGitへ保存しない。
 
 再開時は現在のServe待機プロセスとserve statusを確認し、重複起動や既存設定resetをしない。tailnet向けServeを超える権限・Funnel・証明書等の別設定が要求される場合は停止して内容を提示し、本人操作を待つ。
+
+## 2026-12-04 限定HTTPS開通・OAuth戻り先の追加承認待ち
+
+ユーザーがTailscaleへログイン後、管理画面に「Tailscale Serve is ready to use」と表示された。待機していたServeコマンドが成功し、本人MagicDNSのHTTPS443→127.0.0.1:4182をtailnet内だけに公開。serve statusのForeground TCP443 HTTPS／root Proxy設定を確認し、AllowFunnel設定なし。証明書検証を省略しないInvoke-WebRequestでHTTPS200、ブラウザでもアプリとGoogleログインボタン表示を確認した。前回の追加確認は利用上限による自動承認レビュー失敗で未実行だったが、ユーザーの継続指示後に同じ確認を再実行して成功した。
+
+SupabaseのURL Configurationを読み取り確認。Site URLは既存GitHub Pages URL、Redirect URLsはそのGitHub URLとhttp://localhost:5173/の2件。新しい限定HTTPSのbase付きURLは未登録。設定は変更しておらず、この完全URL1件の追加だけを個別承認待ち。既存Site URL・既存2URL・Google Cloud設定は変更対象としない。実iPhoneの接続とHTTPSからの実Google往復・コピー・B不可視は未確認。
+
+ブラウザ証跡はtest-results/https-acceptance/https-ready.jpgとoauth-before.jpg（Git対象外）。実DNS名はCLIから取得し、Gitへ固定しない。HTTPSはフォアグラウンドServeとpreview4182が動作している間だけ利用可能。再開時はserve statusとbackend応答を確認し、既存Serveのreset・Funnel化をしない。
