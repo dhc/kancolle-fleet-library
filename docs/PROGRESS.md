@@ -4,11 +4,21 @@
 
 ## 現在の開発フェーズ
 
-Phase 4: 総合試験・公開準備。Phase 1〜3はユーザー承認済み。開始時HEADは`195d34c`。Phase 4の実装・文書化・試験・最終監査は完了。成果物commit `d898461`をorigin/mainへpush済み。Pages workflowは起動していない。
+Phase 5: 受入準備は承認済みで、実環境での受入を優先して進行中。開始時HEADはf057b35、前回の準備文書・Linux再現ファイルの未コミット差分と本書を照合済み。今回、その成果物のコミット・pushが明示承認された。公開workflowは起動しない。
 
-本番SQL適用、OAuth設定変更、リポジトリPublic化、Pages実公開は未承認で実行禁止。Phase 5は未着手。Phase 4のコミット・pushは承認済み。
+本番SQL適用、OAuth設定変更、リポジトリPublic化、Pages実公開は未承認で実行禁止。Phase 5の本番変更・公開は未着手。今回の変更はローカルの受入準備として記録する。
 
 ## 完了済みタスク
+
+- 今回: f057b35の隔離Linux（Ubuntu24.04.5／Node24.14.0／npm11.9.0／Playwright1.65.2）でunit63・UI54・模擬クラウド24、型・build・master／licensesチェックが成功。コンテナexit0、公開ポート・本番接続・workflow起動なし。
+- 今回: scripts/linux/Dockerfile／check.shで再現可能にし、証跡をtest-results/linux-f057b35へ保存（Git対象外）。Windowsのnode_modulesや.env.localは搬入しない。
+- 今回: 読み取り専用supabase/checks/pre-migration.sqlをローカル実DBで検証。既存物を検出してROLLBACK。本番未実行。
+- 今回: docs/phase-5-acceptance.mdへOAuth単独／保存受入の分離、最優先PC→実iPhone→別アカウント、限定HTTPS、DB／backup、Private配信条件・ライセンス方針、実測／未確認／個別承認表を記録。README・計画へ反映。
+- 今回: Tailscale CLI導入済み、Running・本人Online・MagicDNS有効・Serve設定なしを確認。ループバックpreviewの追加許可Host=200／無関係Host=403を確認。HTTPSは未開通。
+- 今回: 実アプリから実Googleアカウント選択へ到達。実戻り先要求は127.0.0.1:5173＋base、Google callbackは設定Supabaseの/auth/v1/callbackを確認。認証画面はユーザーへ引継ぎ、state・アカウント情報・tokenは記録しない。
+- 今回: docs/acceptance-operator.mdにユーザーの操作順・結果票、docs/backlog.mdに非阻害残課題を記録。
+
+以下はPhase 4までの完了済み記録。
 
 - AGENTS、README、要求仕様、設計、開発計画、Phase 1〜3記録を参照し、R01〜R15の対応／試験／制限をdocs/phase-4.mdへ記録。
 - Chromium／Firefox／WebKit × PC1280px／スマホ375pxの試験設定、100／500件性能試験を追加。
@@ -20,7 +30,10 @@ Phase 4: 総合試験・公開準備。Phase 1〜3はユーザー承認済み。
 
 ## 実装途中のタスク
 
-なし。Phase 4成果物はコミット・push済み。本書は完了状態の引継ぎ更新。
+- 実Googleはアカウント選択画面へ到達し、ユーザー操作待ち。127.0.0.1:5173のdevを今回起動している（公開接続値のみ、loopback限定）。元URLへ戻ったら画面の認証表示とDBエラーを別々に確認する。セッション確立は未確認。
+- HTTPS開通は承認待ち。TailscaleはRunning／本人Online／MagicDNS有効／既存Serveなし。実DNS名はCLIから再取得し、Gitへ個人端末名を固定しない。
+- 本番SQLは未承認。既存物・backupをユーザーの管理画面で確認してから適用内容の個別承認へ進む。
+- 受入準備・操作票・残課題台帳をコミット・pushする。
 
 ## テスト実施状況
 
@@ -37,7 +50,7 @@ Phase 4: 総合試験・公開準備。Phase 1〜3はユーザー承認済み。
 
 ## 既知の問題・未着手タスク
 
-- R03・R10の基地航空隊表示／編集は未実装、JSON保持・出力のみ。任務周期の未確認分類・遠征B4も継続。全要求達成とは判定しない。
+- R03・R10の基地航空隊表示／編集は未実装、JSON保持・出力のみ。任務周期の未確認分類・遠征B4とともに、ユーザー承認済みの初期公開の非阻害残課題としてdocs/backlog.mdで管理。全要求実装済みとは扱わず、今回追加しない。
 - 実Google OAuth、本番redirect許可リスト、本番DB設定、実スマートフォン／Safari、実OS clipboard／モバイルダウンロード、公開URL／Actions Linuxランナーは未確認。
 - 本アプリ自身のLICENSEは未設定。Public化前にユーザーが配布方針を決める。秘密情報パターン監査は個人データや全秘密の検出保証ではなく、人の履歴レビューも必要。
 - 外部ツールの追加形式・基地航空隊／連合情報・再出力保持、本番ネットワーク／低性能端末の性能は未確認。
@@ -45,8 +58,10 @@ Phase 4: 総合試験・公開準備。Phase 1〜3はユーザー承認済み。
 
 ## 次に実施すべき作業
 
-1. 再開時はGitと本書を照合する。Phase 4の実装途中タスクはないため、完了済みの試験・実装を理由なくやり直さない。
-2. ユーザーがPhase 4記録の部分対応・未確認事項をレビューし、実Google／実端末・LICENSE等の公開前作業を確認する。具体的手順はdocs/phase-4.mdを参照。
-3. 本番SQL適用・設定変更・Public化・Pages実公開／Phase 5への着手はそれぞれ明示承認後のみ。承認なしにworkflowを起動しない。
+1. 再開時はf057b35／ローカル差分／本書を照合。受入準備のLinux成功を実Google・実iPhone・本番・Actions deployの成功へ読み替えない。
+2. ユーザーが実URL／限定HTTPS方式・Private配信条件・ライセンス方針を確認。HTTPS開通とOAuth許可URL変更が必要なら各内容を確認し承認する。許可済みPC URLならSQLを待たずOAuth単独を本人操作で確認できる。
+3. 本番の既存物・backup／復旧可能性をユーザーが確認してから、対象projectとSQLの適用を個別承認。SQL未適用の保存試験は行わない。
+4. SQL適用後、PC登録→実iPhoneの同一アカウント目的逆引き・参照・実コピー→別アカウント不可視を最優先で受入。結果を記録する。
+5. 本番SQL・OAuth変更・Public化・Pages公開はそれぞれ個別承認まで行わない。既存公開workflowを起動しない。基地航空隊等を追加しない。
 
 ローカル結合の再現はPhase 3記録を参照。Supabase status全文には生成秘密値があるので表示・保存せず、API_URL／PUBLISHABLE_KEYだけ変数で受けLOCAL_SUPABASE_URL／LOCAL_SUPABASE_ANON_KEYへ一時設定する。試験はloopback以外を拒否。秘密鍵・DBパスワードは不要。

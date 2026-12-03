@@ -111,3 +111,17 @@ Phase 3の承認後、R01〜R15の照合、Chromium／Firefox／WebKitのPC・�
 GitHub Pages workflowは手動起動＋main＋確認文字列に限定。pushでは起動せず、Pages自動有効化・SQL適用を行わない。公開値のActions Variables、期待URL照合、権限最小化・SHA固定を用意。実workflow・公開後の動作は未確認。
 
 **Phase 4は検証結果・未確認事項・公開準備の記録まで。全要求達成／本番受入／公開成功の判定はしない。** 基地航空隊表示・編集、未確認の任務周期／B4、実Google認証・本番URL許可・実端末を残す。外部互換性の範囲はPhase 4記録を参照。ユーザーによる部分対応・公開条件のレビューと別途承認が必要。Phase 5、本番SQL適用、OAuth設定変更、Public化、Pages実公開は未着手。
+
+## Phase 5 受入準備（公開・本番変更なし）
+
+Phase 4の完了承認後、ユーザー指示により受入準備だけを開始。起点は`f057b35`とPROGRESS。Linuxの隔離環境でunit63件、3エンジン両幅UI54件・模擬クラウドUI24件、型・build・master／licenseチェックが成功。公開workflowは起動せず、GitHub-hosted Actions自体の確認とは区別した。
+
+OAuth単独のセッション確立確認をSQL適用後の保存受入から分離。最優先のPC→実iPhone同一アカウントでの目的逆引き・参照・コピー→別ユーザー不可視、限定HTTPSの手順、既存物・backup確認、Privateのままの配信条件、ライセンス方針を[受入準備記録](phase-5-acceptance.md)へ記載。適用前の読み取り専用SQLはローカルDBで検証し、本番では未実行。
+
+今回の準備作業は完了。実Google、実iPhone、本番DB／backup・契約・許可URLは未確認。限定HTTPSの開通・必要なOAuth変更・本番SQL適用・Public化・公開はそれぞれユーザー判断と個別承認の後に行う。基地航空隊等の機能追加はせず、Phase 5本番受入・公開の完了とは判定しない。
+
+### 受入準備承認後の実環境確認
+
+準備完了をユーザーが承認。基地航空隊表示・編集、任務周期の一部、遠征区分B4の未確認を初期公開の非阻害残課題として[台帳](backlog.md)に分離した。要求そのものを削除せず、実装済みとは扱わない。
+
+Tailscaleの接続状態・MagicDNS・既存Serveなしを読み取り確認。ローカル実アプリからGoogleのアカウント選択へ遷移し、ユーザー認証・元URL復帰を待つ。HTTPS開通・OAuth変更・本番SQL適用・Public化・Pages公開は未実施。[操作票](acceptance-operator.md)に、PC共有JSON登録→3目的ラベル→実スマホAログイン→3目的逆引き→艦娘装備・実コピー→B不可視の手順を記載した。

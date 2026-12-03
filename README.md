@@ -11,7 +11,7 @@
 - 設計: [要求仕様](docs/requirements.md)、[基本設計](docs/design.md)、[開発計画](docs/development-plan.md)。
 - 実装担当者は [AGENTS.md](AGENTS.md) を最初に読むこと。
 
-Phase 4の総合試験・公開準備を実施。認証・クラウド保存・明示的移行・バックアップ復元を実装。v4 JSONを取り込み、選択艦隊をセット／個別に登録して、海域・任務・遠征から取り出せる。複数ラベル、未分類、検索、編集、複製、削除、メモ・参考URL、コピー・JSON出力は共通UIで利用する。
+Phase 4は承認済みで、Phase 5は受入準備だけを実施。認証・クラウド保存・明示的移行・バックアップ復元を実装。v4 JSONを取り込み、選択艦隊をセット／個別に登録して、海域・任務・遠征から取り出せる。複数ラベル、未分類、検索、編集、複製、削除、メモ・参考URL、コピー・JSON出力は共通UIで利用する。
 
 公開接続情報を設定するとGoogleログインと本人用Supabaseライブラリを使用する。既存IndexedDBは別領域として残し、自動送信・削除しない。未設定時は従来のローカル試作。登録前の入力・下書きは再読み込みやアカウント切替で消える。
 
@@ -118,3 +118,13 @@ npm exec playwright test -- --config playwright.external.config.ts
 ## 作業継続・再開
 
 [docs/PROGRESS.md](docs/PROGRESS.md)に現在のフェーズ、完了／途中／未着手、試験結果、既知の問題、次の作業を記録する。タスク完了や重要な実装判断時に更新する。使用量上限・セッション終了後は、当初の依頼と仕様・設計、本書、進捗記録を読み、`git status --short`／`git diff`／`git log -5 --oneline`で実際の状態と照合する。完了作業を不用意にやり直さず未完了から継続し、仕様・設計方針を変更しない。状況確認で止まらず実装・試験まで進め、完了・未完了・残問題を報告する。
+
+## Phase 5・受入準備のみ
+
+`f057b35`を隔離Linux（Ubuntu24.04／Node24.14.0）で検証し、unit63件・UI54件・模擬クラウドUI24件、型・build・マスター・ライセンス整合性が成功。公開workflowは使っていない。再現用の`scripts/linux/`と、読み取り専用のSQL適用前確認`supabase/checks/pre-migration.sql`を用意した。後者の実行確認もローカルDBのみ。
+
+[受入準備・確認手順](docs/phase-5-acceptance.md)では、DB未適用でも可能なGoogleログイン→元URLへの復帰→セッション確立と、SQL適用後の保存受入を分離した。最優先は**PC登録→実iPhoneで同じアカウントから目的逆引き・参照・実コピー→別アカウントで不可視**。実Google・実iPhoneは未確認。
+
+実iPhone用の限定HTTPSはTailscale Serveを候補に、URL・許可Host・終了手順を記載したが未開通。Privateリポジトリで使える配信先の条件、既存DB／backup確認、アプリ自身のライセンス選択肢も整理済み。本番SQL適用、OAuth設定変更、Public化、Pages公開は各々の個別承認まで実施しない。基地航空隊などの機能追加も行っていない。
+
+Phase 5受入準備は承認済み。現在の操作手順は[PC・実スマートフォン受入操作票](docs/acceptance-operator.md)を参照。実Googleのアカウント選択まで到達し、ユーザーによる認証・復帰確認待ち。Tailscaleは接続済み・MagicDNS有効・Serve未設定を確認したが、HTTPSは開通していない。基地航空隊表示・編集、任務周期の一部、遠征B4の未確認は[初期公開の非阻害残課題](docs/backlog.md)として承認済みで、今回機能追加は行わない。
