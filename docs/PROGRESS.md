@@ -33,7 +33,7 @@ Phase 5: 受入準備は承認済みで、実環境での受入を優先して�
 ## 実装途中のタスク
 
 - PCの実Google・本番SQL・登録・3ラベル・再取得、限定HTTPS開通と証明書検証付き200、Supabaseの限定HTTPS戻り先追加は完了。初回SQLやURL追加を再実行しない。
-- 次は実スマートフォンのTailscale接続→Safariで限定HTTPS URL→PCと同じGoogle Aでログイン→海域・任務・遠征から逆引き→構成確認・実コピー→Google Bから不可視の確認。これらは未確認。
+- 実スマートフォンで同じGoogle Aから海域・任務・遠征の3目的で逆引き、艦娘・装備の参照、JSONの実clipboard貼付までユーザーが成功を報告。残る優先項目はGoogle Bからの不可視性とAへ戻ってのデータ保持確認。
 - previewは127.0.0.1:4182、Serveは本人MagicDNSのHTTPS443をそのpreviewへ転送するフォアグラウンド設定で稼働。再開時はstatusとHTTP／HTTPS応答を読み取り確認し、重複起動・設定reset・Funnel化をしない。
 - Site URLと既存のGitHub／localhost戻り先は維持。Google Cloud設定・Public化・Pages公開は変更しない。
 
@@ -121,3 +121,15 @@ SupabaseのURL Configurationを読み取り確認。Site URLは既存GitHub Page
 ユーザーが提示済みの本人MagicDNS origin＋/kancolle-fleet-library/の完全URL1件追加を「承認」。対象projectのURL Configurationで既存2件とSite URLを確認してからAdd URLで1件だけ追加・Save URLsを実行した。Total URLs=3、追加した完全URL、既存GitHub URL・http://localhost:5173/・Site URLの維持を確認済み。wildcardは使わず、Google Cloudや他設定は変更していない。
 
 HTTPSからの実Google復帰と実スマートフォン受入はまだ未確認。次はスマートフォンのTailscale ON→Safariの限定HTTPS→同じGoogle Aでログインをユーザーへ案内する。実データ原本・email・認証情報はGitへ保存しない。
+
+## 2026-12-04 実スマートフォンの海域逆引き確認
+
+ユーザーは、限定HTTPSでスマートフォンからアプリに入れたと報告。海域1-1→受入確認-01を開き、艦娘・装備を確認する手順に対して「確認OK」と報告した。実機の本人操作による受入結果として海域逆引き・参照を確認済みにする。AIによる端末画面の直接観測やtoken取得はしていない。
+
+残りは任務あ号・遠征02から同じ編成の逆引き、実スマートフォンのclipboard貼付、Google Bからの不可視性。HTTPS開通や戻り先追加をやり直さず、この未完了操作から継続する。
+
+## 2026-12-04 実スマートフォンの3目的逆引き・コピー成功
+
+ユーザーは海域1-1に続き、任務あ号から同じ編成を表示して「表示OK」、遠征02から表示して「OK」と報告した。さらに編成詳細のJSONをコピーし、スマートフォンの本人用メモ等へ貼り付ける手順に「OK」と報告。本人の実機操作による結果として、3目的逆引き・構成参照・実clipboard貼付を成功と記録する。原本JSONとコピー結果の全フィールド比較は実施しておらず、完全一致の実測成功とは扱わない。実編成原本・clipboard内容・emailはGitへ保存しない。
+
+次はアプリのlogout完了→別Google Bでログイン→全編成と3目的にAの受入確認-01がないこと→Aへ戻すと残ることを確認する。別アカウントがない／Google側の制限等で試せない場合は未確認のまま理由を記録し、OAuth設定変更等を無断で行わない。

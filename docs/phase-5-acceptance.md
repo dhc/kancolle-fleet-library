@@ -220,3 +220,9 @@ URL Configurationを読み取り確認したところ、Site URLは既存GitHub 
 ユーザーの個別承認に基づき、Supabase project fujrnqdtgjkgtpekgcyxのRedirect URLsへ本人MagicDNS origin＋/kancolle-fleet-library/の完全URL1件だけを追加した。保存後のTotal URLs=3と、既存GitHub／localhostの2件およびSite URLの維持を画面で確認。Google Cloudの設定は変更していない。重複追加しない。
 
 設定の反映は確認済みだが、HTTPSからの実Google復帰・実スマートフォンの逆引き／構成照合／実clipboard／B不可視は未確認。実機での確認へ進む。
+
+## 2026-12-04 実スマートフォンによる受入結果（本人操作）
+
+限定HTTPSに同じGoogle Aで入り、PCで登録した編成を海域1-1・任務あ号・遠征02から参照できたとユーザーが順次報告。艦娘・装備の確認、JSONコピー→実スマートフォンのメモ等への貼付も成功と報告された。C2・C2-copyは本人の実機操作結果として成功。AIが端末のclipboard内容や原本を取得したものではなく、原本との全フィールド完全一致比較は未実施。
+
+最優先の残項目はC3（Google BからAの編成が見えず、Aへ戻すと残ること）。C4以降の実機編集・失敗系・復元等は引き続き未確認。
