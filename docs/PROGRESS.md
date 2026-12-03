@@ -34,7 +34,7 @@ Phase 5: 受入準備は承認済みで、実環境での受入を優先して�
 
 - 2026-12-04: ユーザーが実Googleログインを実施。元URLへの復帰・画面上のログイン表示・AIによる再読込後の維持を確認し、PCのOAuth単独確認は成功。token交換のHTTPログは取得していない。当初のクラウド読込エラーは、同日migration適用後の一覧再取得で解消し、編成追加が有効となった。保存・移行・復元は未実施。
 - HTTPS開通は承認待ち。TailscaleはRunning／本人Online／MagicDNS有効／既存Serveなし。実DNS名はCLIから再取得し、Gitへ個人端末名を固定しない。
-- 本番SQLは2026-12-04適用・metadata確認・匿名読み取り拒否・本人一覧取得まで完了。同じSQLを再実行しない。PC登録・実スマートフォン・別Google Bによる受入は未確認。
+- 本番SQLは2026-12-04適用・metadata確認・匿名読み取り拒否・本人一覧取得まで完了。同じSQLを再実行しない。PC登録・3ラベル保存・再取得は確認済み。実スマートフォン・別Google Bによる受入は未確認。
 - HTTPSの承認対象は、CLIから得た本人のMagicDNS URLの443を127.0.0.1:4182へ転送するtailnet内限定のServe。Funnel・OAuth変更・SQL・Pages公開は含めず、未開通。証明書等の未承認設定要求があれば止める。
 
 ## テスト実施状況
@@ -63,7 +63,7 @@ Phase 5: 受入準備は承認済みで、実環境での受入を優先して�
 1. 再開時はgit logとorigin/main（受入準備成果物5091a56＋本書更新）／ローカル差分／本書を照合。受入準備のLinux成功を実Google・実iPhone・本番・Actions deployの成功へ読み替えない。
 2. ユーザーが実URL／限定HTTPS方式・Private配信条件・ライセンス方針を確認。HTTPS開通とOAuth許可URL変更が必要なら各内容を確認し承認する。PCのローカルURLでのOAuth単独確認は完了。HTTPS URLでの実OAuthと実スマートフォンは未確認。
 3. 初回本番migrationは個別承認後に適用済み。適用記録・schemaと照合し、再実行しない。CLIのmigration履歴は操作していない。
-4. SQL適用後、PC登録→実iPhoneの同一アカウント目的逆引き・参照・実コピー→別アカウント不可視を最優先で受入。結果を記録する。
+4. PC登録・3ラベル・再取得は完了。HTTPS開通の個別承認後、実iPhoneの同一アカウント目的逆引き・参照・実コピー→別アカウント不可視を最優先で受入。結果を記録する。
 5. 本番SQL・OAuth変更・Public化・Pages公開はそれぞれ個別承認まで行わない。既存公開workflowを起動しない。基地航空隊等を追加しない。
 
 ローカル結合の再現はPhase 3記録を参照。Supabase status全文には生成秘密値があるので表示・保存せず、API_URL／PUBLISHABLE_KEYだけ変数で受けLOCAL_SUPABASE_URL／LOCAL_SUPABASE_ANON_KEYへ一時設定する。試験はloopback以外を拒否。秘密鍵・DBパスワードは不要。
@@ -91,3 +91,11 @@ Phase 5: 受入準備は承認済みで、実環境での受入を優先して�
 管理画面へユーザーがログインした後、適用直前に同名relation／type／functionが0件、必要ロールありをAIがmetadata SELECTで確認。承認済みファイルのSHA-256とエディター全文の一致を確認し、BEGIN〜COMMIT全体を一度実行してSuccessを確認した。2表の強制RLS・所有者policy・複合FK・直接DML拒否、3 RPC権限・invoker／definer・空search_pathを確認。公開キーのみの匿名HTTP読取は2表・read RPC全て401／42501で拒否。本人Aのアプリ一覧再読込が成功し、編成追加が有効になった。新規登録・更新・削除・復元は行っていない。
 
 詳細はdocs/production-migration.md、再確認SQLはsupabase/checks/post-migration.sql。HTTPS／OAuth／Public化／Pagesは変更していない。次はPC登録、限定HTTPSの個別承認、実スマートフォン・別ユーザーの受入。既存のローカル試験を本番2ユーザー受入成功へ読み替えない。
+
+## 2026-12-04 PCでの本番登録・3目的ラベル保存
+
+ユーザーが編成共有JSONを読み込み、「受入確認-01」に海域1-1・任務あ号・遠征02の3ラベルを付けて本番クラウドへ保存した。ユーザーから詳細表示・エラーなしの報告を受け、AIも保存後の詳細・3ラベル・エラーなしを確認。編集ボタンがある非編集中の状態から再読込し、クラウド取得完了後も同じ編成名と3ラベルが残りエラーなしを確認した。実編成JSON・艦娘や装備の原本・email・user IDはGitへ保存しない。
+
+PCの登録・分類・再取得は成功。実スマートフォンでの同一アカウント逆引き・構成確認・実コピー、Google Bの不可視性は未確認。TailscaleはRunning／本人Online／MagicDNS有効、既存Serveなしを再確認。HTTPSは未承認で開通していない。
+
+HTTPS転送先の事前準備として公開接続値でbuild成功。localhost限定previewを127.0.0.1:4182で起動中（dev5173は継続）。実MagicDNS Hostだけを許可し、ループバックHTTPで許可Host200／未許可Host403を確認した。次の個別承認対象はtailnet内のHTTPS443→127.0.0.1:4182のみ。OAuth設定変更・SQL再適用・Public化・Pages公開・Funnelは含めない。証明書等の未承認設定要求があれば停止する。
