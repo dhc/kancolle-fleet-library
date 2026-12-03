@@ -37,6 +37,7 @@ test('register from map, cross-label lookup, edit and export without unrelated d
   await page.getByLabel('f3.s3 Lv', { exact: true }).fill('81');
   await page.getByLabel('編成名', { exact: true }).click();
   await page.getByRole('button', { name: '変更を保存', exact: true }).click();
+  await expect(page.getByRole('button', { name: '編成を編集', exact: true })).toBeVisible();
   await page.getByText('保存済みJSONを見る', { exact: true }).click();
   const expected = structuredClone(source); expected.f3.s3.lv = 81;
   expect(JSON.parse(await page.getByLabel('保存済みJSON').inputValue())).toEqual(expected);

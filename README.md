@@ -11,7 +11,7 @@
 - 設計: [要求仕様](docs/requirements.md)、[基本設計](docs/design.md)、[開発計画](docs/development-plan.md)。
 - 実装担当者は [AGENTS.md](AGENTS.md) を最初に読むこと。
 
-Phase 3の認証・クラウド保存・明示的移行・バックアップ復元を実装。v4 JSONを取り込み、選択艦隊をセット／個別に登録して、海域・任務・遠征から取り出せる。複数ラベル、未分類、検索、編集、複製、削除、メモ・参考URL、コピー・JSON出力は共通UIで利用する。
+Phase 4の総合試験・公開準備を実施。認証・クラウド保存・明示的移行・バックアップ復元を実装。v4 JSONを取り込み、選択艦隊をセット／個別に登録して、海域・任務・遠征から取り出せる。複数ラベル、未分類、検索、編集、複製、削除、メモ・参考URL、コピー・JSON出力は共通UIで利用する。
 
 公開接続情報を設定するとGoogleログインと本人用Supabaseライブラリを使用する。既存IndexedDBは別領域として残し、自動送信・削除しない。未設定時は従来のローカル試作。登録前の入力・下書きは再読み込みやアカウント切替で消える。
 
@@ -56,7 +56,7 @@ Viteの実起動URLは `http://127.0.0.1:5173/kancolle-fleet-library/` を確認
 - マスターは固定版で、最新の全ID・任務周期の網羅性は未確認。不明IDは削除せず表示する。
 - 任務周期は確認できたコードだけを分類し、単発・季節・コード不一致は未確認とする。遠征B4も根拠の食い違いがあるため交戦区分は未確認。[分類調査・制限事項](docs/phase-2.md)を参照。
 - 艦ID差し替え時も装備・Lv等を保持する。艦娘や装備の削除は当該オブジェクトの未知項目も削除するため確認が必要。基地航空隊は編集対象外。適合装備・遠征成功・制空等の計算は行わない。
-- 実スマートフォン、Safari／Firefox、作戦室・制空権シミュレータへの実取り込みは未確認。実Google OAuth往復と本番redirect許可リストは未確認。実ローカルSupabase HTTP経由のRLS・JWT更新・アカウント分離は追加検証済み。本番適用・公開は別途承認が必要。
+- Chromium・Firefox・WebKitのPC／スマホ幅を確認済み。実スマートフォン・実Safariは未確認。外部ツールの対応範囲は[Phase 4記録](docs/phase-4.md)を参照。実Google OAuth往復と本番redirect許可リストは未確認。実ローカルSupabase HTTP経由のRLS・JWT更新・アカウント分離は追加検証済み。本番適用・公開は別途承認が必要。
 
 ## 起動・検証
 Node.js 22.12以上（検証環境: 24.14.0）、npmを使用する。
@@ -73,12 +73,15 @@ npm test
 npm run typecheck
 npm run build
 npm run master:check
-npm exec playwright install chromium
+npm exec playwright install chromium firefox webkit
 npm run test:ui
 npm run test:ui:cloud
+npm run licenses:check
+npm run security:repo
+npm audit --audit-level=moderate
 ```
 
-ブラウザ試験はproduction buildを専用ポート4178で起動し、PC幅1280px・スマホ幅375pxを確認する。他プロセスのサーバーを流用しない。`test-results/` のスクリーンショットはGit対象外。`npm run preview` でビルド済みアプリをローカル確認できる。公開用ワークフローは含めない。
+ブラウザ試験はproduction buildを専用ポート4178で起動し、PC幅1280px・スマホ幅375pxを確認する。他プロセスのサーバーを流用しない。`test-results/` のスクリーンショットはGit対象外。`npm run preview` でビルド済みアプリをローカル確認できる。試験群はViteのpreview競合を避けるため順番に実行する。公開用workflowは手動起動だけで、pushでは公開しない。
 
 Phase 2検証結果（2026-12-03）: Phase 1を含むユニット43件、UI12件、型チェック・ビルド・マスター整合性チェック成功。UI試験はテスト用の独立したブラウザ領域に保存するので、通常の利用データは変更しない。
 
@@ -97,3 +100,21 @@ npm run master:check
 取り扱う形式と取得元は [Phase 1実装記録](docs/phase-1.md)、ローカル保存・分類調査は [Phase 2実装記録](docs/phase-2.md)、認証・DB・RLS・移行／復元・適用手順は [Phase 3実装記録](docs/phase-3.md) を参照。
 
 ゲーム運営・各外部ツールとは無関係。ゲーム画像・音声の再配布は初期実装の対象外。
+
+## Phase 4・公開準備
+
+ユニット63件、ローカルUI54件、模擬クラウドUI24件、実ローカルSDK4件・API UI6件、外部実サイト8件、直接API/RLS、型チェック・build・マスター／ライセンス整合性が成功。ブラウザはChromium／Firefox／WebKit、1280px／375px幅。100／500件の合成編成で性能も確認した。要求R01〜R15の対応と未確認事項は[Phase 4記録](docs/phase-4.md)に記載。基地航空隊の表示・編集は未実装で、全要求達成とは判定していない。
+
+[Pages workflow](.github/workflows/pages.yml)は`workflow_dispatch`、main、確認文字列`DEPLOY_PAGES`が必要。今回未起動。公開接続値はActionsのRepository Variables `VITE_SUPABASE_URL`／`VITE_SUPABASE_PUBLISHABLE_KEY`からbuild時に埋め込む。管理者キー・秘密値は設定しない。詳しいSQL適用・Google/OAuth URL照合・初回公開・確認・復旧手順とユーザー作業は[公開前チェック](docs/phase-4.md#ユーザーが公開前に実施する作業)を参照。
+
+**本番SQL適用・OAuth設定変更・Public化・Pages実公開は別途明示承認が必要。** 実Google往復・本番redirect許可リスト・実端末・Actions実行は未確認。本アプリ自身のLICENSEは未設定のため公開前に配布方針を決める。依存runtime12件のMIT／0BSD通知は`public/licenses/npm-notices.txt`に同梱。
+
+外部実サイト試験は合成JSONだけを使用し、明示実行する。公開workflowでは実行しない。
+
+```sh
+npm exec playwright test -- --config playwright.external.config.ts
+```
+
+## 作業継続・再開
+
+[docs/PROGRESS.md](docs/PROGRESS.md)に現在のフェーズ、完了／途中／未着手、試験結果、既知の問題、次の作業を記録する。タスク完了や重要な実装判断時に更新する。使用量上限・セッション終了後は、当初の依頼と仕様・設計、本書、進捗記録を読み、`git status --short`／`git diff`／`git log -5 --oneline`で実際の状態と照合する。完了作業を不用意にやり直さず未完了から継続し、仕様・設計方針を変更しない。状況確認で止まらず実装・試験まで進め、完了・未完了・残問題を報告する。

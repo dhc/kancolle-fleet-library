@@ -53,7 +53,7 @@ export default function App({ repository: supplied, cloud = false, onDirty }: { 
   const activeLabel = context ?? labels.find(l => `${l.kind}:${l.key}` === labelFilter);
   const filtered = filterRecords(records, search, activeLabel, unclassified);
   const detail = records.find(r => r.id === detailId);
-  return <><header><div className="header-inner"><span className="mark" aria-hidden="true">⚓</span><div><p className="eyebrow">KANCOLLE FLEET LIBRARY</p><h1>艦これ編成ライブラリ</h1></div><span className="badge">{cloud ? 'クラウド保存' : 'ローカル保存'} · Phase 3</span></div></header><main>
+  return <><header><div className="header-inner"><span className="mark" aria-hidden="true">⚓</span><div><p className="eyebrow">KANCOLLE FLEET LIBRARY</p><h1>艦これ編成ライブラリ</h1></div><span className="badge">{cloud ? 'クラウド保存' : 'ローカル保存'} · Phase 4</span></div></header><main>
     <p className="notice">{cloud ? 'ログイン中のアカウントのクラウドライブラリです。ローカルデータは自動移行・削除しません。' : 'このブラウザに保存するローカル試作です。別端末には同期されません。ブラウザのデータ削除で失われます。クラウド保存とは別領域です。'}</p>
     <BackupPanel repository={repository} cloud={cloud} locked={dirty} onChanged={reload} />
     <nav className="tabs" aria-label="目的別ナビゲーション">{([['map', '海域'], ['quest', '任務'], ['expedition', '遠征'], ['all', '全編成']] as const).map(([key, name]) => <button key={key} className={tab === key ? '' : 'secondary'} aria-current={tab === key ? 'page' : undefined} onClick={() => { if (!canLeave()) return; setDirty(false); setTab(key); setContext(undefined); setUnclassified(false); setLabelFilter(''); setDetailId(undefined); setImporting(false); setSearch(''); }}>{name}</button>)}</nav>
@@ -75,6 +75,6 @@ export default function App({ repository: supplied, cloud = false, onDirty }: { 
       const created = await repository.putMany(pendingRegistration.current.records.map(record => ({ record, expectedRevision: null })));
       setRecords(rows => [...rows, ...created]); setDirty(false); setImporting(false); setDetailId(created[0].id); setStatus(`${created.length}件の編成を登録しました。`);
     }} />} />}
-    <footer>非公式の個人制作アプリ · マスター出典: <a href="https://github.com/antest1/kcanotify-gamedata">kcanotify-gamedata</a> / <a href="https://github.com/KC3Kai/kc3-translations">KC3Kai</a> · <a href={`${import.meta.env.BASE_URL}licenses/antest1.txt`}>MIT (antest1)</a> / <a href={`${import.meta.env.BASE_URL}licenses/KC3Kai.txt`}>MIT (KC3Kai)</a></footer>
+    <footer>非公式の個人制作アプリ · マスター出典: <a href="https://github.com/antest1/kcanotify-gamedata">kcanotify-gamedata</a> / <a href="https://github.com/KC3Kai/kc3-translations">KC3Kai</a> · <a href={`${import.meta.env.BASE_URL}licenses/antest1.txt`}>MIT (antest1)</a> / <a href={`${import.meta.env.BASE_URL}licenses/KC3Kai.txt`}>MIT (KC3Kai)</a> · <a href={`${import.meta.env.BASE_URL}licenses/npm-notices.txt`}>依存ライブラリのライセンス</a></footer>
   </main></>;
 }

@@ -17,6 +17,9 @@
     "test:api:local": "node scripts/test-local-api.mjs",
     "test:integration:local": "vitest run --config vitest.integration.config.ts",
     "test:ui:local": "playwright test --config playwright.integration.config.ts",
+    "security:repo": "node scripts/audit-repository.mjs",
+    "licenses:generate": "node scripts/npm-notices.mjs",
+    "licenses:check": "node scripts/npm-notices.mjs --check",
     "master:update": "node scripts/update-master.mjs",
     "master:check": "node scripts/update-master.mjs --check"
   },
@@ -36,6 +39,7 @@
     "supabase": "^3.5.0",
     "typescript": "^6.0.0",
     "vite": "^8.4.1",
-    "vitest": "^4.0.0"
+    "vitest": "^4.0.0",
+    "yaml": "^2.9.1"
   }
 }

@@ -45,6 +45,13 @@ test('real local auth refresh, migration, edit conflict, restore, logout and use
     await page.getByRole('button', { name: '編成を編集', exact: true }).click(); await page.getByText('艦娘・装備を軽微に編集', { exact: true }).click(); await page.getByText('s3 朝雲改', { exact: true }).click();
     await page.getByLabel('f3.s3 Lv', { exact: true }).fill('81'); await page.getByLabel('編成名', { exact: true }).click();
     const slowRead = '**/rest/v1/rpc/fleet_read_snapshot';
+    const expired = '**/rest/v1/rpc/fleet_write_batch';
+    await page.route(expired, route => route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST301', message: 'JWT expired (test)' }) }));
+    await page.getByRole('button', { name: '変更を保存', exact: true }).click();
+    await expect(page.getByRole('alert')).toContainText('認証の有効期限');
+    await expect(page.getByLabel('f3.s3 Lv', { exact: true })).toHaveValue('81');
+    expect((await a.rpc('fleet_read_snapshot')).data[0].deck.f3.s3.lv).toBe(80);
+    await page.unroute(expired);
     await page.route(slowRead, async route => { await new Promise(resolve => setTimeout(resolve, 500)); await route.continue(); });
     const reread = page.waitForRequest(r => r.url().endsWith('/rpc/fleet_read_snapshot'));
     await page.getByRole('button', { name: '変更を保存', exact: true }).click(); await reread;
@@ -61,6 +68,7 @@ test('real local auth refresh, migration, edit conflict, restore, logout and use
     expect((await a.rpc('fleet_read_snapshot')).data[0].name).toBe(source.name);
     await page.unroute(fault); page.once('dialog', d => d.accept()); await page.getByRole('button', { name: '確認して復元する' }).click(); await expect(page.locator('.record-card')).toContainText('明示復元した編成');
     await page.getByRole('button', { name: 'ログアウト', exact: true }).click(); await expect(page.locator('.record-card')).toHaveCount(0); expect(await page.evaluate(k => localStorage.getItem(k), storageKey)).toBeNull();
+    await expect(page.getByRole('button', { name: 'Googleでログイン', exact: true })).toBeEnabled();
     await page.evaluate(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), { key: storageKey, value: sessionB }); await page.reload();
     await expect(page.getByText(`ログイン中: ${sessionB.user.email}`, { exact: true })).toBeVisible(); await expect(page.locator('.record-card')).toHaveCount(0);
     await page.getByText('バックアップ・復元・ローカルデータ移行', { exact: true }).click();

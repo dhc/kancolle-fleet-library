@@ -101,3 +101,13 @@ Phase 2承認後、Supabase SDK、Google OAuth／認証状態、クラウドFlee
 追加試験でanon／2ユーザーの権限分離、原子的保存・復元rollback、期待revision、JWT refresh、移行時の元DB保持、logout・アカウント切替、失敗時の入力保持を確認。再取得が遅い際の古いJSON出力を避けるため、編集終了のタイミングを再取得完了後へ修正し、遅延注入試験も実施した。
 
 **前項の「Docker未稼働で実HTTP未確認」は解消。** 実Google OAuth往復・本番redirect許可リスト・本番実設定との結合は引き続き未確認。合成emailユーザーでローカルGoTrueを検証したもので、Google側や本番Supabaseの設定変更・SQL適用はしていない。詳細・再現手順は[Phase 3実装記録](phase-3.md)に追記。Phase 4以降へは進めていない。
+
+## Phase 4 実施結果（2026-12-03）
+
+Phase 3の承認後、R01〜R15の照合、Chromium／Firefox／WebKitのPC・スマホ幅、100／500件の性能、実ローカルSupabase／模擬API、外部実サイト互換性、依存・ライセンス・秘密情報の確認を実施。詳細・判定・公開／復旧手順は[Phase 4記録](phase-4.md)、作業継続状態は[PROGRESS](PROGRESS.md)を参照。
+
+ローカルUI54件、模擬クラウドUI24件、実API UI6件、SDK4件、外部実サイト8件、直接API、ユニット63件、型チェック・build・マスター／ライセンス整合性が成功。ログアウトの後処理完了までアカウント操作を禁止する修正を追加した。
+
+GitHub Pages workflowは手動起動＋main＋確認文字列に限定。pushでは起動せず、Pages自動有効化・SQL適用を行わない。公開値のActions Variables、期待URL照合、権限最小化・SHA固定を用意。実workflow・公開後の動作は未確認。
+
+**Phase 4は検証結果・未確認事項・公開準備の記録まで。全要求達成／本番受入／公開成功の判定はしない。** 基地航空隊表示・編集、未確認の任務周期／B4、実Google認証・本番URL許可・実端末を残す。外部互換性の範囲はPhase 4記録を参照。ユーザーによる部分対応・公開条件のレビューと別途承認が必要。Phase 5、本番SQL適用、OAuth設定変更、Public化、Pages実公開は未着手。

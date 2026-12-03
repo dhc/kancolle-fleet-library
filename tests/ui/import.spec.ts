@@ -9,6 +9,7 @@ test('paste, preview, fleet selection, round-trip download and reload', async ({
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('./');
   await page.getByLabel('デッキビルダー v4 JSON（最大1 MiB）').fill(fixture);
+  await page.getByLabel('デッキビルダー v4 JSON（最大1 MiB）').blur();
   await page.getByRole('button', { name: '編成を読み込む', exact: true }).click();
   await expect(page.getByRole('heading', { name: '朝雲改', exact: true })).toBeVisible();
   await expect(page.getByText('通常枠外または枠数不明の装備があります。', { exact: false })).toBeVisible();

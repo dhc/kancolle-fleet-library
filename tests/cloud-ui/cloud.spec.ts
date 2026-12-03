@@ -74,6 +74,7 @@ test('explicit migration, scoped backup, failed restore protection, logout and a
   expect(mock.rows.get(A)![0].revision).toBe(1);
   await page.getByRole('button', { name: 'ログアウト', exact: true }).click();
   await expect(page.locator('.record-card')).toHaveCount(0); await expect(page.getByText('端末内の編成', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Googleでログイン', exact: true })).toBeEnabled();
   await page.evaluate(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), { key: KEY, value: session(B) }); await page.reload();
   await expect(page.getByText('ログイン中: bob@example.test')).toBeVisible(); await expect(page.locator('.record-card')).toHaveCount(0);
   await page.getByText('バックアップ・復元・ローカルデータ移行', { exact: true }).click();
@@ -92,4 +93,18 @@ test('logout failure still removes browser credentials and visible data (API moc
   await expect(page.getByRole('alert')).toContainText('ログアウト通信に失敗');
   expect(await page.evaluate(key => localStorage.getItem(key), KEY)).toBeNull();
   await page.reload(); await expect(page.getByRole('button', { name: 'Googleでログイン' })).toBeVisible();
+});
+
+test('account actions wait for pending logout cleanup (API mocked)', async ({ page }) => {
+  await backend(page); await seed(page, A); await page.goto('./');
+  await expect(page.getByText('ログイン中: alice@example.test')).toBeVisible();
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route('http://127.0.0.1:54329/auth/v1/logout*', async route => { await gate; await route.fulfill({ status: 204 }); });
+  await page.getByRole('button', { name: 'ログアウト', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Googleでログイン', exact: true })).toBeDisabled();
+  await expect(page.locator('.record-card')).toHaveCount(0);
+  release();
+  await expect(page.getByRole('button', { name: 'Googleでログイン', exact: true })).toBeEnabled();
+  expect(await page.evaluate(key => localStorage.getItem(key), KEY)).toBeNull();
 });
