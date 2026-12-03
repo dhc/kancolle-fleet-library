@@ -125,3 +125,7 @@ OAuth単独のセッション確立確認をSQL適用後の保存受入から分
 準備完了をユーザーが承認。基地航空隊表示・編集、任務周期の一部、遠征区分B4の未確認を初期公開の非阻害残課題として[台帳](backlog.md)に分離した。要求そのものを削除せず、実装済みとは扱わない。
 
 Tailscaleの接続状態・MagicDNS・既存Serveなしを読み取り確認。ローカル実アプリからGoogleのアカウント選択へ遷移し、ユーザー認証・元URL復帰を待つ。HTTPS開通・OAuth変更・本番SQL適用・Public化・Pages公開は未実施。[操作票](acceptance-operator.md)に、PC共有JSON登録→3目的ラベル→実スマホAログイン→3目的逆引き→艦娘装備・実コピー→B不可視の手順を記載した。
+
+### 2026-12-04 初回本番SQL適用
+
+ユーザーの個別承認とSupabase管理画面への本人ログイン後、同名物なし・SQL全文一致を確認して初回migrationを適用した。2表のRLS／API権限・3関数の設定、匿名の実HTTP読取拒否、実Google Aの一覧取得成功まで確認済み。[適用記録](production-migration.md)参照。初回SQLを再実行しない。本人登録・更新・実スマートフォン・別Google Bの受入は未完了。HTTPS／OAuth設定／Public化／Pages公開は変更していない。

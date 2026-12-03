@@ -67,7 +67,7 @@ Dashboardで対象project refを`.env.example`の公開接続先と照合する�
 |---|---|---|
 | OAuth: 元URLへ復帰・ログイン表示・再読込維持 | 成功（2026-12-04、PCローカルURL） | 実Googleをユーザー操作。AIが復帰・再読込維持を確認。DB読込エラーは別途残る |
 | HTTPS: PC／実iPhone、TLS警告なし | 未確認 | |
-| SQL: 既存物・backup・適用後RLS | 未確認 | |
+| SQL: 既存物・適用後RLS | 成功（2026-12-04） | 同名物なし・個別承認後の適用・RLS／権限・匿名読取拒否・本人一覧取得を確認。backup取得／復元は未確認 |
 | PC: JSON登録・3目的・再読込 | 未確認 | |
 | iPhone: Aで海域／任務／遠征から参照 | 未確認 | |
 | iPhone: 艦娘・装備照合／実clipboard貼付 | 未確認 | |

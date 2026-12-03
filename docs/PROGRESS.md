@@ -6,7 +6,7 @@
 
 Phase 5: 受入準備は承認済みで、実環境での受入を優先して進行中。開始時HEADはf057b35、前回の準備文書・Linux再現ファイルの未コミット差分と本書を照合済み。受入準備・操作票・非阻害残課題台帳をcommit 5091a56としてorigin/mainへpush済み。公開workflowは起動しない。
 
-本番SQL適用、OAuth設定変更、リポジトリPublic化、Pages実公開は未承認で実行禁止。Phase 5の本番変更・公開は未着手。今回の変更はローカルの受入準備として記録する。
+本番SQLは2026-12-04に個別承認に基づき適用済み。docs/production-migration.md参照。HTTPS開通、OAuth設定変更、リポジトリPublic化、Pages実公開は未承認で実行禁止。
 
 ## 完了済みタスク
 
@@ -32,9 +32,9 @@ Phase 5: 受入準備は承認済みで、実環境での受入を優先して�
 
 ## 実装途中のタスク
 
-- 2026-12-04: ユーザーが実Googleログインを実施。元URLへの復帰・画面上のログイン表示・AIによる再読込後の維持を確認し、PCのOAuth単独確認は成功。token交換のHTTPログは取得していない。クラウド読込エラーが残り、編成追加は無効。DB未適用と断定せず、本番SQL適用前の確認を次に行う。保存・移行・復元は未実施。
+- 2026-12-04: ユーザーが実Googleログインを実施。元URLへの復帰・画面上のログイン表示・AIによる再読込後の維持を確認し、PCのOAuth単独確認は成功。token交換のHTTPログは取得していない。当初のクラウド読込エラーは、同日migration適用後の一覧再取得で解消し、編成追加が有効となった。保存・移行・復元は未実施。
 - HTTPS開通は承認待ち。TailscaleはRunning／本人Online／MagicDNS有効／既存Serveなし。実DNS名はCLIから再取得し、Gitへ個人端末名を固定しない。
-- 本番SQLは未承認。既存物・backupをユーザーの管理画面で確認してから適用内容の個別承認へ進む。
+- 本番SQLは2026-12-04適用・metadata確認・匿名読み取り拒否・本人一覧取得まで完了。同じSQLを再実行しない。PC登録・実スマートフォン・別Google Bによる受入は未確認。
 - HTTPSの承認対象は、CLIから得た本人のMagicDNS URLの443を127.0.0.1:4182へ転送するtailnet内限定のServe。Funnel・OAuth変更・SQL・Pages公開は含めず、未開通。証明書等の未承認設定要求があれば止める。
 
 ## テスト実施状況
@@ -62,8 +62,32 @@ Phase 5: 受入準備は承認済みで、実環境での受入を優先して�
 
 1. 再開時はgit logとorigin/main（受入準備成果物5091a56＋本書更新）／ローカル差分／本書を照合。受入準備のLinux成功を実Google・実iPhone・本番・Actions deployの成功へ読み替えない。
 2. ユーザーが実URL／限定HTTPS方式・Private配信条件・ライセンス方針を確認。HTTPS開通とOAuth許可URL変更が必要なら各内容を確認し承認する。PCのローカルURLでのOAuth単独確認は完了。HTTPS URLでの実OAuthと実スマートフォンは未確認。
-3. 本番の既存物・backup／復旧可能性をユーザーが確認してから、対象projectとSQLの適用を個別承認。SQL未適用の保存試験は行わない。
+3. 初回本番migrationは個別承認後に適用済み。適用記録・schemaと照合し、再実行しない。CLIのmigration履歴は操作していない。
 4. SQL適用後、PC登録→実iPhoneの同一アカウント目的逆引き・参照・実コピー→別アカウント不可視を最優先で受入。結果を記録する。
 5. 本番SQL・OAuth変更・Public化・Pages公開はそれぞれ個別承認まで行わない。既存公開workflowを起動しない。基地航空隊等を追加しない。
 
 ローカル結合の再現はPhase 3記録を参照。Supabase status全文には生成秘密値があるので表示・保存せず、API_URL／PUBLISHABLE_KEYだけ変数で受けLOCAL_SUPABASE_URL／LOCAL_SUPABASE_ANON_KEYへ一時設定する。試験はloopback以外を拒否。秘密鍵・DBパスワードは不要。
+
+## 2026-12-04 本番SQL前の確認途中
+
+ユーザー提供のTable Editor画像で、publicスキーマに「No tables or views」、検索欄が空であることを確認した。fleets／fleet_labelsが一覧にないことは確認済み。ただし同名関数・型・索引・backup／復旧可能性までは未確認。画像や個人情報はリポジトリへ保存しない。
+
+次はSQL Editorでpublicのfleet_read_snapshot／fleet_write_batch／fleet_deleteの同名関数件数をSELECTだけで確認する。これはmigration適用の承認ではない。関数件数の結果、残る既存物・backup確認後に本番SQL適用の個別承認を求める。HTTPS開通・OAuth変更・Public化・Pages公開も未承認のまま。
+
+2026-12-04: ユーザーから、publicのfleet_read_snapshot／fleet_write_batch／fleet_deleteの同名関数件数が0と報告された。Table Editorの対象2表なしに加えて、3関数の同名物なしを確認。プロジェクトの新規作成／他用途の既存データ・backup／復旧可能性、単独型等の完全な事前確認は未完了。本番migration適用・HTTPS開通等の個別承認は引き続き得ていない。
+
+2026-12-04: ユーザーは、本プロジェクトが編成ライブラリ用の新規専用で、他アプリや保護すべき既存編成データに使っていないことを肯定した。Googleログイン済みAuthユーザーは存在し得るが、migrationはAuthのデータを変更・削除しない。backup取得／復元検証済みとは扱わない。SQL適用の承認はこの肯定に含めない。
+
+次は対象project fujrnqdtgjkgtpekgcyxと既存migration（2表・索引・RLS・3 RPC・権限設定）の適用について個別承認を求める。実行直前のmetadata確認で同名の表・型・関数等や既存データが見つかったら停止し、DROP／置換で解決しない。HTTPS・OAuth設定変更・Public化・Pages公開は引き続き別承認。
+
+## 2026-12-04 本番migration適用の明示承認
+
+ユーザーが2表・3関数・本人限定の権限設定を作成するSQL適用を「承認」と明示した。対象はfujrnqdtgjkgtpekgcyx（kancolle-fleet-library）、supabase/migrations/202612030001_fleet_library.sql（SHA-256: 6b48ec7b57e62116e3ccf3c750ddb7bc783bad7ae349c54afd5c62652ff2b3e5）。同名オブジェクト等の最終metadata確認に問題がなければ一度適用する。Authユーザーの変更・削除、HTTPS、OAuth変更、Public化、Pages公開は含まない。backup取得／復元確認済みとは扱わない。
+
+確認用ブラウザのSupabase管理画面はsign-inのまま（アプリのGoogleログインとは別）。SQL未実行。ユーザーに管理画面へ通常の方法でログインしてもらい、その後既存metadata確認→承認済みSQL適用→RLS／権限／取得確認へ進む。秘密鍵・DB passwordは取得しない。
+
+## 2026-12-04 本番migration適用完了
+
+管理画面へユーザーがログインした後、適用直前に同名relation／type／functionが0件、必要ロールありをAIがmetadata SELECTで確認。承認済みファイルのSHA-256とエディター全文の一致を確認し、BEGIN〜COMMIT全体を一度実行してSuccessを確認した。2表の強制RLS・所有者policy・複合FK・直接DML拒否、3 RPC権限・invoker／definer・空search_pathを確認。公開キーのみの匿名HTTP読取は2表・read RPC全て401／42501で拒否。本人Aのアプリ一覧再読込が成功し、編成追加が有効になった。新規登録・更新・削除・復元は行っていない。
+
+詳細はdocs/production-migration.md、再確認SQLはsupabase/checks/post-migration.sql。HTTPS／OAuth／Public化／Pagesは変更していない。次はPC登録、限定HTTPSの個別承認、実スマートフォン・別ユーザーの受入。既存のローカル試験を本番2ユーザー受入成功へ読み替えない。

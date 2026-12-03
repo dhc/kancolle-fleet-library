@@ -15,7 +15,7 @@ Phase 4は承認済みで、Phase 5は受入準備だけを実施。認証・ク
 
 公開接続情報を設定するとGoogleログインと本人用Supabaseライブラリを使用する。既存IndexedDBは別領域として残し、自動送信・削除しない。未設定時は従来のローカル試作。登録前の入力・下書きは再読み込みやアカウント切替で消える。
 
-**本番DBへのSQL適用と実Googleログインは未実施。** Docker Desktop起動後、実ローカルSupabaseで直接HTTP API・RLS、SDK結合4件、PC／スマホ幅の実APIブラウザ2件を追加検証済み。[Phase 3の検証結果・適用／確認手順](docs/phase-3.md)を参照。
+**2026-12-04に本番SQLを個別承認後に適用済み。** PCの実Googleログイン・再読込維持、本番RLS／権限と匿名読取拒否、本人の一覧取得を確認した。実登録・別アカウント・実スマホの本番受入は未確認。[適用記録](docs/production-migration.md)を参照。同じ初回migrationを再実行しない。 Docker Desktop起動後、実ローカルSupabaseで直接HTTP API・RLS、SDK結合4件、PC／スマホ幅の実APIブラウザ2件を追加検証済み。[Phase 3の検証結果・適用／確認手順](docs/phase-3.md)を参照。
 
 ## クラウド設定
 
@@ -56,7 +56,7 @@ Viteの実起動URLは `http://127.0.0.1:5173/kancolle-fleet-library/` を確認
 - マスターは固定版で、最新の全ID・任務周期の網羅性は未確認。不明IDは削除せず表示する。
 - 任務周期は確認できたコードだけを分類し、単発・季節・コード不一致は未確認とする。遠征B4も根拠の食い違いがあるため交戦区分は未確認。[分類調査・制限事項](docs/phase-2.md)を参照。
 - 艦ID差し替え時も装備・Lv等を保持する。艦娘や装備の削除は当該オブジェクトの未知項目も削除するため確認が必要。基地航空隊は編集対象外。適合装備・遠征成功・制空等の計算は行わない。
-- Chromium・Firefox・WebKitのPC／スマホ幅を確認済み。実スマートフォン・実Safariは未確認。外部ツールの対応範囲は[Phase 4記録](docs/phase-4.md)を参照。実Google OAuth往復と本番redirect許可リストは未確認。実ローカルSupabase HTTP経由のRLS・JWT更新・アカウント分離は追加検証済み。本番適用・公開は別途承認が必要。
+- Chromium・Firefox・WebKitのPC／スマホ幅を確認済み。実スマートフォン・実Safariは未確認。外部ツールの対応範囲は[Phase 4記録](docs/phase-4.md)を参照。PCローカルURLでの実Google往復・再読込維持は確認済み。本番redirect許可リスト全体とHTTPS検証URLでの往復は未確認。実ローカルSupabase HTTP経由のRLS・JWT更新・アカウント分離は追加検証済み。本番適用・公開は別途承認が必要。
 
 ## 起動・検証
 Node.js 22.12以上（検証環境: 24.14.0）、npmを使用する。
