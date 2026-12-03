@@ -214,3 +214,9 @@ TLS警告なし、`window.isSecureContext`がtrue、base配下のJS/CSS／licens
 個別承認後、ユーザーによるServe有効化を経てtailnet内限定のHTTPS443→127.0.0.1:4182が開通した。PCで証明書検証付き200とブラウザのアプリ表示を確認。Funnelは使用せず、実iPhoneの到達性は未確認。
 
 URL Configurationを読み取り確認したところ、Site URLは既存GitHub URL、Redirect URLsは同GitHub URLとhttp://localhost:5173/のみで、新しい限定HTTPS URLは未登録だった。次の個別承認は、本人MagicDNS origin＋/kancolle-fleet-library/を完全一致で1件追加すること。既存URL・Site URL・Google Cloud設定を変更せず、設定変更はまだ行っていない。承認後にHTTPSからの実Google復帰、実スマートフォンの受入を進める。
+
+## 2026-12-04 限定HTTPSのRedirect URLs追加
+
+ユーザーの個別承認に基づき、Supabase project fujrnqdtgjkgtpekgcyxのRedirect URLsへ本人MagicDNS origin＋/kancolle-fleet-library/の完全URL1件だけを追加した。保存後のTotal URLs=3と、既存GitHub／localhostの2件およびSite URLの維持を画面で確認。Google Cloudの設定は変更していない。重複追加しない。
+
+設定の反映は確認済みだが、HTTPSからの実Google復帰・実スマートフォンの逆引き／構成照合／実clipboard／B不可視は未確認。実機での確認へ進む。

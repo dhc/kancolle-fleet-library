@@ -11,6 +11,8 @@
 
 ## 2. スマートフォン用HTTPSを準備
 
+2026-12-04: 限定HTTPS開通と、その完全URL1件のSupabase戻り先追加はそれぞれ承認・反映済み。以下の端末側操作へ進める。重複追加やSite URL変更はしない。
+
 HTTPS開通は個別承認後にAIが行う。Tailscaleが接続済み・MagicDNS有効・既存Serve設定なしを読み取り確認した。実端末名をGitへ固定せず、実URLはTailscaleの表示から採用する。手順・停止方法は[受入準備記録](phase-5-acceptance.md#実iphoneから使うhttps検証方法)を参照。
 
 ユーザーが行うこと:

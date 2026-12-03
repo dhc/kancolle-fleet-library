@@ -6,7 +6,7 @@
 
 Phase 5: 受入準備は承認済みで、実環境での受入を優先して進行中。開始時HEADはf057b35、前回の準備文書・Linux再現ファイルの未コミット差分と本書を照合済み。受入準備・操作票・非阻害残課題台帳をcommit 5091a56としてorigin/mainへpush済み。公開workflowは起動しない。
 
-本番SQLは2026-12-04に個別承認に基づき適用済み。docs/production-migration.md参照。HTTPSのtailnet内限定開通は2026-12-04に個別承認・本人によるServe有効化を経て完了。PCの証明書検証付きHTTPS200を確認済み。OAuth設定変更、リポジトリPublic化、Pages実公開は未承認で実行禁止。
+本番SQLは2026-12-04に個別承認に基づき適用済み。docs/production-migration.md参照。HTTPSのtailnet内限定開通は2026-12-04に個別承認・本人によるServe有効化を経て完了。PCの証明書検証付きHTTPS200を確認済み。限定HTTPSの完全URL1件のSupabase Redirect URLs追加も個別承認後に反映済み。その他のOAuth設定変更、リポジトリPublic化、Pages実公開は未承認で実行禁止。
 
 ## 完了済みタスク
 
@@ -32,10 +32,10 @@ Phase 5: 受入準備は承認済みで、実環境での受入を優先して�
 
 ## 実装途中のタスク
 
-- 2026-12-04: ユーザーが実Googleログインを実施。元URLへの復帰・画面上のログイン表示・AIによる再読込後の維持を確認し、PCのOAuth単独確認は成功。token交換のHTTPログは取得していない。当初のクラウド読込エラーは、同日migration適用後の一覧再取得で解消し、編成追加が有効となった。保存・移行・復元は未実施。
-- HTTPSのtailnet内限定開通は2026-12-04に個別承認済み。localhost4182は200、TailscaleはRunning／本人Online／MagicDNS有効／既存Serveなしを再確認。Serveコマンドを起動したところtailnet側のServe無効が判明し、有効化待ち。確認用ブラウザのTailscale管理画面は本人ログイン待ち。開通承認を再取得しない。
-- 本番SQLは2026-12-04適用・metadata確認・匿名読み取り拒否・本人一覧取得まで完了。同じSQLを再実行しない。PC登録・3ラベル保存・再取得は確認済み。実スマートフォン・別Google Bによる受入は未確認。
-- HTTPSの承認対象は、CLIから得た本人のMagicDNS URLの443を127.0.0.1:4182へ転送するtailnet内限定のServe。Funnel・OAuth変更・SQL・Pages公開は含めず、未開通。証明書等の未承認設定要求があれば止める。
+- PCの実Google・本番SQL・登録・3ラベル・再取得、限定HTTPS開通と証明書検証付き200、Supabaseの限定HTTPS戻り先追加は完了。初回SQLやURL追加を再実行しない。
+- 次は実スマートフォンのTailscale接続→Safariで限定HTTPS URL→PCと同じGoogle Aでログイン→海域・任務・遠征から逆引き→構成確認・実コピー→Google Bから不可視の確認。これらは未確認。
+- previewは127.0.0.1:4182、Serveは本人MagicDNSのHTTPS443をそのpreviewへ転送するフォアグラウンド設定で稼働。再開時はstatusとHTTP／HTTPS応答を読み取り確認し、重複起動・設定reset・Funnel化をしない。
+- Site URLと既存のGitHub／localhost戻り先は維持。Google Cloud設定・Public化・Pages公開は変更しない。
 
 ## テスト実施状況
 
@@ -61,9 +61,9 @@ Phase 5: 受入準備は承認済みで、実環境での受入を優先して�
 ## 次に実施すべき作業
 
 1. 再開時はgit logとorigin/main（受入準備成果物5091a56＋本書更新）／ローカル差分／本書を照合。受入準備のLinux成功を実Google・実iPhone・本番・Actions deployの成功へ読み替えない。
-2. ユーザーが実URL／限定HTTPS方式・Private配信条件・ライセンス方針を確認。HTTPS開通とOAuth許可URL変更が必要なら各内容を確認し承認する。PCのローカルURLでのOAuth単独確認は完了。HTTPS URLでの実OAuthと実スマートフォンは未確認。
+2. HTTPS開通とその完全URL1件のRedirect URLs追加は各々承認・反映済み。次にユーザーが実スマートフォンでTailscaleをONにし、Safariから限定HTTPSへアクセスして同じGoogle Aでログインする。設定変更の再承認・重複追加は不要。
 3. 初回本番migrationは個別承認後に適用済み。適用記録・schemaと照合し、再実行しない。CLIのmigration履歴は操作していない。
-4. PC登録・3ラベル・再取得は完了。HTTPS開通の個別承認後、実iPhoneの同一アカウント目的逆引き・参照・実コピー→別アカウント不可視を最優先で受入。結果を記録する。
+4. PC登録・3ラベル・再取得は完了。実iPhoneの同一アカウント目的逆引き・参照・実コピー→別アカウント不可視を最優先で受入。結果を記録する。
 5. 本番SQL・OAuth変更・Public化・Pages公開はそれぞれ個別承認まで行わない。既存公開workflowを起動しない。基地航空隊等を追加しない。
 
 ローカル結合の再現はPhase 3記録を参照。Supabase status全文には生成秘密値があるので表示・保存せず、API_URL／PUBLISHABLE_KEYだけ変数で受けLOCAL_SUPABASE_URL／LOCAL_SUPABASE_ANON_KEYへ一時設定する。試験はloopback以外を拒否。秘密鍵・DBパスワードは不要。
@@ -115,3 +115,9 @@ HTTPS転送先の事前準備として公開接続値でbuild成功。localhost�
 SupabaseのURL Configurationを読み取り確認。Site URLは既存GitHub Pages URL、Redirect URLsはそのGitHub URLとhttp://localhost:5173/の2件。新しい限定HTTPSのbase付きURLは未登録。設定は変更しておらず、この完全URL1件の追加だけを個別承認待ち。既存Site URL・既存2URL・Google Cloud設定は変更対象としない。実iPhoneの接続とHTTPSからの実Google往復・コピー・B不可視は未確認。
 
 ブラウザ証跡はtest-results/https-acceptance/https-ready.jpgとoauth-before.jpg（Git対象外）。実DNS名はCLIから取得し、Gitへ固定しない。HTTPSはフォアグラウンドServeとpreview4182が動作している間だけ利用可能。再開時はserve statusとbackend応答を確認し、既存Serveのreset・Funnel化をしない。
+
+## 2026-12-04 HTTPS戻り先の個別承認・追加完了
+
+ユーザーが提示済みの本人MagicDNS origin＋/kancolle-fleet-library/の完全URL1件追加を「承認」。対象projectのURL Configurationで既存2件とSite URLを確認してからAdd URLで1件だけ追加・Save URLsを実行した。Total URLs=3、追加した完全URL、既存GitHub URL・http://localhost:5173/・Site URLの維持を確認済み。wildcardは使わず、Google Cloudや他設定は変更していない。
+
+HTTPSからの実Google復帰と実スマートフォン受入はまだ未確認。次はスマートフォンのTailscale ON→Safariの限定HTTPS→同じGoogle Aでログインをユーザーへ案内する。実データ原本・email・認証情報はGitへ保存しない。
