@@ -22,3 +22,9 @@ workflow完了・公開HTTPS・OAuth・既存データ・実スマートフォ�
 ## 初回workflowの修正
 
 Run #1はunit63・型/build・security/audit・master/licensesとChromium/FirefoxのUI36件成功後、WebKit18件がOS依存ライブラリ不足で起動失敗。公開はスキップ。npm execの引数区切りがなく--with-depsがnpm側に吸収されたことをログで特定し、npm exec -- playwright install --with-depsへ修正。製品コード・DB・既存データは変更なし。再実行で全54件の成功を確認してから公開する。
+
+## デプロイ成功（2026-12-04）
+
+修正commit b7d94caeae9d892d771930a11ce18b9c4b563c0dをRun #2（https://github.com/dhc/kancolle-fleet-library/actions/runs/47231821910）で公開。build・deployともsuccess、unit63・UI54件（3エンジン×PC/スマホ幅）成功。公開環境の型/build・audit・security・master/license・base URL検査も成功。artifact digest: bf177e24b2ab10f7dcd81610725dea68a4aa1a600a3b28e678b55a14edead2e7。
+
+github-pages環境はmainのみ許可、required reviewers／wait timerなし、secrets／variablesなしを確認し変更なし。公開URLで未ログイン画面とGoogleログインボタンが表示され、Googleアカウント選択まで遷移。公開先への復帰・本人データ・ログアウト・実スマホは本人操作待ち。Serveは受入後に終了するため維持。証跡test-results/initial-release/deploy-success.pngはGit対象外。

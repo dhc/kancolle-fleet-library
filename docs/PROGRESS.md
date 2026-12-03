@@ -1,5 +1,7 @@
 # 作業進捗
 
+最新: Run #1はWebKit OS依存不足で失敗（36成功／18起動失敗、公開なし）。npm exec --の区切りを修正したb7d94caのRun #2（47231821910）はunit63・UI54等とbuild／deploy成功。公開URLでログイン前表示・Google選択画面まで確認。本人認証・既存クラウド参照・PCログアウト・実スマホ最終確認待ち。Google認証はtab11で本人操作へhandoff。Serveは未停止。詳細initial-release.md。
+
 ## 初期先行リリース実行中（2026-12-04）
 
 ユーザーが個人利用目的のGitHub Pages初回公開、必要なPages／Variables設定、公開workflow、公開先OAuth・既存データ・PC／スマホ確認、確認後のServe終了を承認。積極的な利用案内は行わない。B試験は未実施のまま。DB変更・既存データ削除・機能追加なし。

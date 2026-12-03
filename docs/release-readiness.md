@@ -1,5 +1,7 @@
 # 初期リリースの公開準備
 
+2026-12-04最新: ユーザーが個人利用の先行リリースを明示承認。GitHub Pagesの設定・公開Variables2件を反映し、b7d94caのRun #2（47231821910）でunit63・UI54等とbuild／deploy成功。https://dhc.github.io/kancolle-fleet-library/ を公開。本人OAuth・既存データ・実スマホ最終確認は進行中、Serve未停止。別Google Bは未実施の残課題、積極的な一般向け案内は行わない。[実行記録](initial-release.md)を参照。以下の未公開・承認待ちは過去の状態。
+
 2026-12-04最新追記: ユーザーがMITライセンス・著作権者dhcを承認し、LICENSE（Copyright (c) 2026 dhc）とpackageメタデータへ反映した。Public化も完了済み。以下のライセンス未確定・承認待ちは過去の記録。Pages実公開は引き続き別承認待ち。上流・依存ライブラリの通知は維持する。
 
 2026-12-04追記: ユーザーがリポジトリをPublic化し、GitHub APIでvisibility=publicを確認した。以下のPrivate／Public化承認待ちの記述は変更前の経緯・選択肢。ライセンス確定・Pages実公開は引き続き別承認待ちで、workflowは起動していない。

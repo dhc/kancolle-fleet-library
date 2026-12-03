@@ -4,7 +4,7 @@
 
 ## 現在の状態（2026-12-04）
 
-Phase 1〜4とPhase 5の主要実環境シナリオは承認済み。初期リリースに向けた基本機能の実装を完了し、公開準備へ移行した。**リポジトリはユーザー操作でPublic化済み（GitHub API確認、2026-12-04）。GitHub Pagesは未公開、アプリ自身はMITライセンス（Copyright (c) 2026 dhc）。** MITライセンスはユーザー承認済み。Pages実公開は別の明示承認後に行う。
+Phase 1〜4とPhase 5の主要実環境シナリオは承認済み。初期リリースに向けた基本機能の実装を完了し、公開準備へ移行した。**リポジトリはユーザー操作でPublic化済み（GitHub API確認、2026-12-04）。GitHub Pagesは[公開済み](https://dhc.github.io/kancolle-fleet-library/)（個人利用の先行リリース）、アプリ自身はMITライセンス（Copyright (c) 2026 dhc）。** MITライセンスはユーザー承認済み。ユーザーの明示承認後にRun #2で初回公開成功。公開先の本人ログイン・既存データ・実スマホ最終確認は進行中。
 
 PCで実編成JSONを登録し、海域1-1・任務あ号・遠征長距離練習航海を付与、再読込後の保持を確認。限定HTTPS上の実iPhoneで同一Googleアカウントから3目的で逆引き・艦娘装備参照・JSONコピーと実貼付をユーザーが確認した。A再ログイン後の保持も確認済み。**別Google Bによる本番データ分離試験は未実施。個人利用開始は妨げず、一般公開前に確認する。** 全要求・全本番障害試験が完了したという意味ではない。
 
@@ -66,9 +66,9 @@ UI試験は専用ブラウザ領域・previewで実行する。試験群は順�
 
 ## 公開準備・ライセンス
 
-[公開準備と判断事項](docs/release-readiness.md)にプラン・Private／Public・ライセンス・ユーザー作業を整理した。通常のPagesはPrivateソースでもサイト自体は公開される。現在の契約プラン・Pages設定・Actions実稼働は未確認。
+[公開準備と判断事項](docs/release-readiness.md)にプラン・Private／Public・ライセンス・ユーザー作業を整理した。通常のPagesはPrivateソースでもサイト自体は公開される。Pages source=GitHub Actions、公開Variables2件、main限定の配信環境とActions実稼働を確認済み。契約プラン自体は未確認。
 
-[Pages workflow](.github/workflows/pages.yml)は手動dispatchのみ、mainと確認文字列DEPLOY_PAGESが必要。pushでは公開しない。公開値はActions Repository VariablesのVITE_SUPABASE_URL／VITE_SUPABASE_PUBLISHABLE_KEYから埋め込む。予定URLは`https://dhc.github.io/kancolle-fleet-library/`。今回workflowは未起動。
+[Pages workflow](.github/workflows/pages.yml)は手動dispatchのみ、mainと確認文字列DEPLOY_PAGESが必要。pushでは公開しない。公開値はActions Repository VariablesのVITE_SUPABASE_URL／VITE_SUPABASE_PUBLISHABLE_KEYから埋め込む。予定URLは`https://dhc.github.io/kancolle-fleet-library/`。初回公開は[Run #2](https://github.com/dhc/kancolle-fleet-library/actions/runs/47231821910)で成功（unit63・UI54等）。
 
 マスターは固定SHAの上流を再利用し、通常buildでネットワーク取得しない。`npm run master:check`で照合、更新時だけ`npm run master:update`を使う。最新版追随は`--refresh-sources`の差分・出典・ライセンスをレビューする。上流MITとruntime MIT／0BSD通知はpublic/licenses/に同梱。アプリ自身はMITライセンス（[LICENSE](LICENSE)、Copyright (c) 2026 dhc）。ゲーム運営・外部ツールとは無関係で、画像・音声再配布は対象外。
 
@@ -77,3 +77,5 @@ UI試験は専用ブラウザ領域・previewで実行する。試験群は順�
 [要求仕様](docs/requirements.md)・[基本設計](docs/design.md)・[開発計画](docs/development-plan.md)、[AGENTS.md](AGENTS.md)に従う。Phase 1〜5の各記録を参照する。
 
 [PROGRESS.md](docs/PROGRESS.md)をタスク完了・重要判断時に更新する。中断後は当初の指示・本書・仕様設計・進捗とgit status／diff／logを照合し、完了済みをやり直さず未完了から続ける。状況確認で止まらず作業と試験まで行い、未確認を成功扱いにしない。
+
+初回公開の実行記録・未確認事項は[リリース記録](docs/initial-release.md)を参照。実端末確認前のTailscale停止は行わない。
