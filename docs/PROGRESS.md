@@ -4,7 +4,7 @@
 
 ## 現在の開発フェーズ
 
-Phase 4: 総合試験・公開準備。Phase 1〜3はユーザー承認済み。開始時HEADは`195d34c`。Phase 4の実装・文書化・試験は完了し、最終ステージ監査も成功しコミット・push待ち。
+Phase 4: 総合試験・公開準備。Phase 1〜3はユーザー承認済み。開始時HEADは`195d34c`。Phase 4の実装・文書化・試験・最終監査は完了。成果物commit `d898461`をorigin/mainへpush済み。Pages workflowは起動していない。
 
 本番SQL適用、OAuth設定変更、リポジトリPublic化、Pages実公開は未承認で実行禁止。Phase 5は未着手。Phase 4のコミット・pushは承認済み。
 
@@ -20,7 +20,7 @@ Phase 4: 総合試験・公開準備。Phase 1〜3はユーザー承認済み。
 
 ## 実装途中のタスク
 
-- コミット・push、完了報告。
+なし。Phase 4成果物はコミット・push済み。本書は完了状態の引継ぎ更新。
 
 ## テスト実施状況
 
@@ -45,8 +45,8 @@ Phase 4: 総合試験・公開準備。Phase 1〜3はユーザー承認済み。
 
 ## 次に実施すべき作業
 
-1. 最終文書・ライセンス改行正規化の更新を再ステージし、security:repo・git diff --cached --checkで確認。
-2. 本書を最終結果へ更新し、コミット・origin/mainへpush。workflowは起動しない。push後のHEAD／remote一致を確認して結果・残課題を報告。
-3. 次段階はユーザー承認後のみ。具体的なユーザー作業はdocs/phase-4.mdを参照。
+1. 再開時はGitと本書を照合する。Phase 4の実装途中タスクはないため、完了済みの試験・実装を理由なくやり直さない。
+2. ユーザーがPhase 4記録の部分対応・未確認事項をレビューし、実Google／実端末・LICENSE等の公開前作業を確認する。具体的手順はdocs/phase-4.mdを参照。
+3. 本番SQL適用・設定変更・Public化・Pages実公開／Phase 5への着手はそれぞれ明示承認後のみ。承認なしにworkflowを起動しない。
 
 ローカル結合の再現はPhase 3記録を参照。Supabase status全文には生成秘密値があるので表示・保存せず、API_URL／PUBLISHABLE_KEYだけ変数で受けLOCAL_SUPABASE_URL／LOCAL_SUPABASE_ANON_KEYへ一時設定する。試験はloopback以外を拒否。秘密鍵・DBパスワードは不要。
