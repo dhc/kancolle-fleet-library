@@ -6,7 +6,7 @@ Phase 1〜4およびPhase 5の主要実環境シナリオは承認済み。PC登
 
 別Google Bの本番分離は未実施。個人利用開始の阻害要因とはせず、一般公開前の確認事項として残すことをユーザー承認。基地航空隊表示編集・任務周期一部・遠征B4区分も初期公開非阻害のまま。全要求・本番障害試験が完了したという意味ではない。
 
-本番初回SQL・限定HTTPS開通・当該Redirect URL追加はそれぞれ個別承認後に実施済み。Private維持、アプリLICENSE未確定、Pages未公開。Public化／ライセンス確定／Pages実公開はそれぞれ明示承認待ち。公開workflowは手動のみで今回未起動。
+本番初回SQL・限定HTTPS開通・当該Redirect URL追加はそれぞれ個別承認後に実施済み。リポジトリはユーザー操作でPublic化済み（2026-12-04、GitHub API確認）、アプリLICENSE未確定、Pages未公開。ライセンス確定／Pages実公開はそれぞれ明示承認待ち。公開workflowは手動のみで今回未起動。
 
 今回unit63・型を含むbuild・master／license整合性・Git秘密情報パターン検査成功、npm audit脆弱性0。UI再実行なし。詳細は[Phase 5結果](phase-5-acceptance.md)、[公開準備](release-readiness.md)、[運用手順](operations.md)、[現在の進捗](PROGRESS.md)。以下の過去記録は各段階当時の状態であり、現在の判定は本節を優先する。
 

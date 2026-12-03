@@ -18,7 +18,7 @@ Phase 5主要実環境シナリオ承認済み。初期リリースに向けた�
 
 ## 実装途中・未着手
 
-製品コードの実装途中はなし。Public化、アプリLICENSE確定、Pages実公開は個別承認待ちで未実施。契約プラン・Pages source・Variables・environment保護・Actions本番実行は未確認。Tailscale環境は終了手順のみ作成、停止していない。
+製品コードの実装途中はなし。リポジトリはユーザー操作でPublic化済み（2026-12-04、GitHub APIで確認）。アプリLICENSE確定とPages実公開は個別承認待ちで未実施。契約プラン・Pages source・Variables・environment保護・Actions本番実行は未確認。Tailscale環境は終了手順のみ作成、停止していない。
 
 ## テスト
 
@@ -34,9 +34,9 @@ B01基地航空隊表示編集、B02任務周期一部、B03遠征B4区分は初
 
 ## 次に行うこと
 
-1. ユーザーが公開範囲／プラン、ライセンスと著作権者表記を選ぶ。Public化・ライセンス確定・Pages実公開の承認は別々に得る。
+1. Public化は完了。次はライセンスと著作権者表記を選び確定承認を得る。Pages実公開も別承認。
 2. 本人がJSONバックアップを保管。一般公開前にBで不可視性・操作拒否を確認する（一般公開まで未実施として維持）。
 3. 承認範囲内でPages設定・Variables・保護・実URL／OAuthを確認。初回SQLは再実行しない。公開承認後だけmainの手動workflowを起動する。
 4. 公開先でPC／実iPhoneの受入を再確認し、代替先の確認後に限定Serve停止を調整する。Redirect URL削除も別承認。
 
-根拠: phase-5-acceptance.md、acceptance-operator.md、production-migration.md、release-readiness.md、operations.md。今回外部環境・公開範囲・ライセンスは変更していない。
+根拠: phase-5-acceptance.md、acceptance-operator.md、production-migration.md、release-readiness.md、operations.md。AIは今回外部環境・公開範囲・ライセンスを変更していない。ユーザーによるPublic化の完了を反映した。
