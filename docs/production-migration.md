@@ -40,7 +40,9 @@
 
 匿名HTTP確認は公開publishable keyだけを使った読み取りで、書き込みはしていない。アプリのログイン情報・実email・tokenをGitへ記録しない。画面証跡は`test-results/production-migration/verified-functions.jpg`（Git対象外）。
 
-## 未実施・運用上の注意
+## 適用直後時点の未実施・運用上の注意（履歴）
+
+以下はSQL適用直後の記録。その後、PC登録・実iPhone逆引き／コピー・限定HTTPS開通・当該Redirect URL追加は確認済み。[最新のPhase 5結果](phase-5-acceptance.md#最新の判定2026-12-04)を参照。別Google B・本番復元は引き続き未実施。初回SQLを再適用しないという制約は現在も有効。
 
 - 実ユーザーの編成登録・ラベル保存・更新・複製・削除・移行・復元、別のGoogle Bによる本番分離確認、実スマートフォンでの取得／コピーは未実施。
 - 2ユーザーの直接API書き込み・競合・原子性等の既存成功結果はローカルSupabaseでの結果。本番でも成功したとは扱わない。
