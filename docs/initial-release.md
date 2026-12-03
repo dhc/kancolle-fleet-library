@@ -1,0 +1,24 @@
+# 初期先行リリース記録
+
+2026-12-04。ユーザーがMITライセンス・公開準備結果とGitHub Pages初期リリースを明示承認。当面は個人利用の先行リリースで、積極的な一般ユーザーへの利用案内は行わない。別Google Bの本番データ分離試験は未実施の残課題として継続する。
+
+## 公開対象と設定
+
+- 対象commit: `2e22a58f8cdf3d88df67e851c1e2855a9c160839`、main、アプリversion 0.1.0。
+- 公開予定URL: https://dhc.github.io/kancolle-fleet-library/
+- 手動workflow: [Run #1](https://github.com/dhc/kancolle-fleet-library/actions/runs/47231386604)、確認文字列DEPLOY_PAGES。push起動は追加しない。
+- Pages source: disabled／branch NoneからGitHub Actionsへ変更し、保存完了表示を確認。HTTPS強制は既定ドメインの必須設定。
+- Repository Variables: 空だったため`.env.example`と同一のVITE_SUPABASE_URL／VITE_SUPABASE_PUBLISHABLE_KEYを追加し、一覧で保存確認。管理者キー・秘密値なし。Environment Variablesによる上書きなし。
+- Supabase: Site URL・Redirect URLsの両方に公開予定の完全URLを確認。設定は変更していない。DB schema・既存クラウドデータも変更していない。
+
+## 確認状況（実行中）
+
+workflow完了・公開HTTPS・OAuth・既存データ・実スマートフォンの結果は確認後に追記する。現時点では成功扱いにしない。Tailscale検証環境は、公開先の正常動作・受入確認後に今回のServeルールだけ終了する。
+
+## 運用
+
+日常バックアップ、保存失敗・競合・復元、更新・ロールバック、Serve停止は[運用手順](operations.md)。実データをGitへ追加せず、初回SQLを再実行しない。公開URLは別originなのでGoogleで改めてログインする。本人のクラウドデータは同一アカウントで再取得し、IndexedDBの自動移動や再登録で代用しない。
+
+## 初回workflowの修正
+
+Run #1はunit63・型/build・security/audit・master/licensesとChromium/FirefoxのUI36件成功後、WebKit18件がOS依存ライブラリ不足で起動失敗。公開はスキップ。npm execの引数区切りがなく--with-depsがnpm側に吸収されたことをログで特定し、npm exec -- playwright install --with-depsへ修正。製品コード・DB・既存データは変更なし。再実行で全54件の成功を確認してから公開する。

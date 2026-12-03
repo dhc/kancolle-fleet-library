@@ -1,5 +1,11 @@
 # 作業進捗
 
+## 初期先行リリース実行中（2026-12-04）
+
+ユーザーが個人利用目的のGitHub Pages初回公開、必要なPages／Variables設定、公開workflow、公開先OAuth・既存データ・PC／スマホ確認、確認後のServe終了を承認。積極的な利用案内は行わない。B試験は未実施のまま。DB変更・既存データ削除・機能追加なし。
+
+Pages sourceをGitHub Actionsに設定・保存確認。Repository Variablesが空だったため、.env.exampleの公開値2件を追加・一覧で確認。mainの2e22a58に対してDEPLOY_PAGESで手動workflowを起動。完了・公開動作はまだ未確認。次はActions成否→公開HTTPS→本人Google操作→クラウド参照→実スマホ確認→Serve停止。以下は実行前の履歴。
+
 最終更新: 2026-12-04。再開時は本書、当初指示・AGENTS・要求・設計とgit status／diff／logを照合し、未完了から継続する。
 
 ## 現在のフェーズ
