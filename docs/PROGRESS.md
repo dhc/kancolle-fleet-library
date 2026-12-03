@@ -6,7 +6,7 @@
 
 Phase 5: 受入準備は承認済みで、実環境での受入を優先して進行中。開始時HEADはf057b35、前回の準備文書・Linux再現ファイルの未コミット差分と本書を照合済み。受入準備・操作票・非阻害残課題台帳をcommit 5091a56としてorigin/mainへpush済み。公開workflowは起動しない。
 
-本番SQLは2026-12-04に個別承認に基づき適用済み。docs/production-migration.md参照。HTTPS開通、OAuth設定変更、リポジトリPublic化、Pages実公開は未承認で実行禁止。
+本番SQLは2026-12-04に個別承認に基づき適用済み。docs/production-migration.md参照。HTTPSのtailnet内限定開通も2026-12-04に個別承認済みだが、Serve有効化の本人操作待ちで未開通。OAuth設定変更、リポジトリPublic化、Pages実公開は未承認で実行禁止。
 
 ## 完了済みタスク
 
@@ -33,7 +33,7 @@ Phase 5: 受入準備は承認済みで、実環境での受入を優先して�
 ## 実装途中のタスク
 
 - 2026-12-04: ユーザーが実Googleログインを実施。元URLへの復帰・画面上のログイン表示・AIによる再読込後の維持を確認し、PCのOAuth単独確認は成功。token交換のHTTPログは取得していない。当初のクラウド読込エラーは、同日migration適用後の一覧再取得で解消し、編成追加が有効となった。保存・移行・復元は未実施。
-- HTTPS開通は承認待ち。TailscaleはRunning／本人Online／MagicDNS有効／既存Serveなし。実DNS名はCLIから再取得し、Gitへ個人端末名を固定しない。
+- HTTPSのtailnet内限定開通は2026-12-04に個別承認済み。localhost4182は200、TailscaleはRunning／本人Online／MagicDNS有効／既存Serveなしを再確認。Serveコマンドを起動したところtailnet側のServe無効が判明し、有効化待ち。確認用ブラウザのTailscale管理画面は本人ログイン待ち。開通承認を再取得しない。
 - 本番SQLは2026-12-04適用・metadata確認・匿名読み取り拒否・本人一覧取得まで完了。同じSQLを再実行しない。PC登録・3ラベル保存・再取得は確認済み。実スマートフォン・別Google Bによる受入は未確認。
 - HTTPSの承認対象は、CLIから得た本人のMagicDNS URLの443を127.0.0.1:4182へ転送するtailnet内限定のServe。Funnel・OAuth変更・SQL・Pages公開は含めず、未開通。証明書等の未承認設定要求があれば止める。
 
@@ -99,3 +99,11 @@ Phase 5: 受入準備は承認済みで、実環境での受入を優先して�
 PCの登録・分類・再取得は成功。実スマートフォンでの同一アカウント逆引き・構成確認・実コピー、Google Bの不可視性は未確認。TailscaleはRunning／本人Online／MagicDNS有効、既存Serveなしを再確認。HTTPSは未承認で開通していない。
 
 HTTPS転送先の事前準備として公開接続値でbuild成功。localhost限定previewを127.0.0.1:4182で起動中（dev5173は継続）。実MagicDNS Hostだけを許可し、ループバックHTTPで許可Host200／未許可Host403を確認した。次の個別承認対象はtailnet内のHTTPS443→127.0.0.1:4182のみ。OAuth設定変更・SQL再適用・Public化・Pages公開・Funnelは含めない。証明書等の未承認設定要求があれば停止する。
+
+## 2026-12-04 限定HTTPSの開通承認・有効化待ち
+
+ユーザーが、提示した本人端末のMagicDNS URLをHTTPS443→127.0.0.1:4182へtailnet内限定転送することを「ok」と承認した。Funnel、OAuth設定変更、SQL再適用、Public化、Pages公開は含まない。開始前にTailscale接続・本人Online・MagicDNS有効・既存Serveなし、backend200を確認した。
+
+`tailscale serve --https=443 http://127.0.0.1:4182`をフォアグラウンドで実行したが、tailnet側でServe未有効のため有効化待ちとなった。Tailscaleが提示する有効化ページを確認用ブラウザへ開くとsign-in画面だった。ユーザーに通常のTailscaleアカウントでログインしてもらい、その後の有効化画面の内容を確認する。現段階ではHTTPS開通成功・TLS証明書成功と扱わない。有効化URLのnode IDや認証情報はGitへ保存しない。
+
+再開時は現在のServe待機プロセスとserve statusを確認し、重複起動や既存設定resetをしない。tailnet向けServeを超える権限・Funnel・証明書等の別設定が要求される場合は停止して内容を提示し、本人操作を待つ。
