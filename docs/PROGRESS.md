@@ -18,7 +18,7 @@ Phase 5主要実環境シナリオ承認済み。初期リリースに向けた�
 
 ## 実装途中・未着手
 
-製品コードの実装途中はなし。リポジトリはユーザー操作でPublic化済み（2026-12-04、GitHub APIで確認）。アプリLICENSE確定とPages実公開は個別承認待ちで未実施。契約プラン・Pages source・Variables・environment保護・Actions本番実行は未確認。Tailscale環境は終了手順のみ作成、停止していない。
+製品コードの実装途中はなし。リポジトリはユーザー操作でPublic化済み（2026-12-04、GitHub APIで確認）。MITライセンス（著作権者dhc）はユーザー承認後に反映済み。Pages実公開は個別承認待ちで未実施。契約プラン・Pages source・Variables・environment保護・Actions本番実行は未確認。Tailscale環境は終了手順のみ作成、停止していない。
 
 ## テスト
 
@@ -30,13 +30,13 @@ Phase 5主要実環境シナリオ承認済み。初期リリースに向けた�
 
 B01基地航空隊表示編集、B02任務周期一部、B03遠征B4区分は初期公開非阻害として承認済み。未知情報を原本保持し推測変換しない。P01本番B分離は個人利用非阻害・一般公開前確認。要求を削除したり全達成扱いにしない。backlog.md参照。
 
-アプリ自身のLICENSEは未設定。Privateリポジトリでも通常Pagesサイトは公開になる。個人データ・token・実原本・バックアップ・個人端末DNSをGitに追加しない。パターン監査は網羅的な秘密／個人情報検査ではない。
+アプリ自身はMITライセンス（[LICENSE](../LICENSE)、Copyright (c) 2026 dhc）。Privateリポジトリでも通常Pagesサイトは公開になる。個人データ・token・実原本・バックアップ・個人端末DNSをGitに追加しない。パターン監査は網羅的な秘密／個人情報検査ではない。
 
 ## 次に行うこと
 
-1. Public化は完了。次はライセンスと著作権者表記を選び確定承認を得る。Pages実公開も別承認。
+1. Public化とMITライセンス（著作権者dhc）の確定は完了。Pages実公開は別承認待ち。
 2. 本人がJSONバックアップを保管。一般公開前にBで不可視性・操作拒否を確認する（一般公開まで未実施として維持）。
 3. 承認範囲内でPages設定・Variables・保護・実URL／OAuthを確認。初回SQLは再実行しない。公開承認後だけmainの手動workflowを起動する。
 4. 公開先でPC／実iPhoneの受入を再確認し、代替先の確認後に限定Serve停止を調整する。Redirect URL削除も別承認。
 
-根拠: phase-5-acceptance.md、acceptance-operator.md、production-migration.md、release-readiness.md、operations.md。AIは今回外部環境・公開範囲・ライセンスを変更していない。ユーザーによるPublic化の完了を反映した。
+根拠: phase-5-acceptance.md、acceptance-operator.md、production-migration.md、release-readiness.md、operations.md。AIは今回外部環境・公開範囲・ライセンスを変更していない。ユーザーによるPublic化と、MITライセンス（著作権者dhc）への承認・反映を記録した。製品コード変更なし。
