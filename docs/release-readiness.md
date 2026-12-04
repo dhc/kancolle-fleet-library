@@ -1,5 +1,9 @@
 # 初期リリースの公開準備
 
+2026-12-04確定: 個人利用の先行リリースとしてPages公開済み。実スマートフォンでGoogle Aログイン・既存編成・3目的逆引き・艦娘装備参照・JSON実コピー貼付・ログアウトをユーザー確認。PCの公開先OAuth／既存データ／ログアウト確認はユーザー希望で後日実施とし、未実施を維持。別Google Bの本番分離も未実施。積極的な一般向け利用案内は行わない。公開正常確認後の停止承認に基づき、foreground Serveを起動元Ctrl+Cで終了し、serve status --json={}を確認。検証Vite 4182／5173も起動元から終了しlisten 0件。停止後もPages HTTPS 200。Tailscale自体・DB schema・既存データ・OAuth設定は変更していない。
+
+以下の進行中・Serve未停止は過去時点の記録。最新結果は本節を優先する。
+
 2026-12-04最新: ユーザーが個人利用の先行リリースを明示承認。GitHub Pagesの設定・公開Variables2件を反映し、b7d94caのRun #2（47231821910）でunit63・UI54等とbuild／deploy成功。https://dhc.github.io/kancolle-fleet-library/ を公開。本人OAuth・既存データ・実スマホ最終確認は進行中、Serve未停止。別Google Bは未実施の残課題、積極的な一般向け案内は行わない。[実行記録](initial-release.md)を参照。以下の未公開・承認待ちは過去の状態。
 
 2026-12-04最新追記: ユーザーがMITライセンス・著作権者dhcを承認し、LICENSE（Copyright (c) 2026 dhc）とpackageメタデータへ反映した。Public化も完了済み。以下のライセンス未確定・承認待ちは過去の記録。Pages実公開は引き続き別承認待ち。上流・依存ライブラリの通知は維持する。

@@ -1,5 +1,9 @@
 # 個人利用の運用・復旧手順
 
+## 検証環境の終了実績（2026-12-04）
+
+スマートフォンで公開先確認後、PC確認は後日にするユーザー判断を記録。Serveはforeground構成のため通常のoffがhandler does not existとなり変更なし。起動元セッションをCtrl+Cで終了し、serve status --jsonの空オブジェクトを確認。Vite preview4182・dev5173も識別した起動元でCtrl+C、両ポートlisten 0件。停止後のPagesはTLS検証付きHTTPS200。Tailscale本体・端末・証明書・DB・ローカルデータは削除していない。Supabaseの限定HTTPS Redirect URLは残置（削除は別承認）。実iPhoneから旧URLへの到達不可の再確認は未実施。以下は再利用可能な一般手順と終了前の記録。
+
 2026-12-04。手順の整理のみで、実データのバックアップ取得、本番復元、公開・停止操作は今回実行していない。
 
 ## バックアップ
