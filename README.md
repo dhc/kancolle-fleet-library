@@ -79,3 +79,5 @@ UI試験は専用ブラウザ領域・previewで実行する。試験群は順�
 [PROGRESS.md](docs/PROGRESS.md)をタスク完了・重要判断時に更新する。中断後は当初の指示・本書・仕様設計・進捗とgit status／diff／logを照合し、完了済みをやり直さず未完了から続ける。状況確認で止まらず作業と試験まで行い、未確認を成功扱いにしない。
 
 初回公開の実行記録・未確認事項は[リリース記録](docs/initial-release.md)を参照。実スマートフォン確認後、Tailscale Serveと検証用Viteを終了済み。停止後もPages HTTPS 200を確認。
+
+詳細閲覧UIは[改善記録](docs/detail-ui.md)のとおり、1隻1行・艦情報と展開済み装備の左右配置へ調整済み。現時点で今回変更のPages公開は未実施。

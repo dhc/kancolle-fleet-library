@@ -31,6 +31,21 @@ test('register from map, cross-label lookup, edit and export without unrelated d
   await page.getByRole('button', { name: /Bw1 あ号作戦.*1件/ }).click();
   await page.getByRole('button', { name: /毎週の編成/ }).click();
   await expect(page.getByRole('heading', { name: '朝雲改', exact: true })).toBeVisible();
+  const detail = page.getByRole('region', { name: '編成詳細' });
+  const rows = detail.locator('.detail-ship');
+  await expect(rows.first().locator('.detail-equipment ol')).toBeVisible();
+  await expect(detail).toContainText('速力');
+  await expect(detail).toContainText('熟練');
+  const blocks = await rows.evaluateAll(elements => elements.map(element => {
+    const row = element.getBoundingClientRect();
+    const left = element.querySelector('.detail-ship-info')!.getBoundingClientRect();
+    const right = element.querySelector('.detail-equipment')!.getBoundingClientRect();
+    return { top: row.top, bottom: row.bottom, left: left.right, right: right.left };
+  }));
+  await detail.screenshot({ path: info.outputPath('detail.png') });
+  expect(blocks.every(block => block.left <= block.right), JSON.stringify(blocks)).toBe(true);
+  // Adjacent grid edges can differ by a fractional CSS pixel between engines.
+  expect(blocks.every((block, i) => !i || block.top >= blocks[i - 1].bottom - 0.5), JSON.stringify(blocks)).toBe(true);
   await page.getByRole('button', { name: '編成を編集', exact: true }).click();
   await page.getByText('艦娘・装備を軽微に編集', { exact: true }).click();
   await page.getByText('s3 朝雲改', { exact: true }).click();

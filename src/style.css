@@ -82,3 +82,78 @@ button.chip { min-height: 36px; padding: 4px 10px; font-size: 12px; }
 .config-note { font-size: 12px; margin: 0; padding: 8px 16px; }
 .record-detail .section-heading { flex-wrap: wrap; justify-content: space-between; }
 @media (max-width: 640px) { .purpose-grid, .record-grid { grid-template-columns: minmax(0, 1fr); } .tabs { flex-wrap: wrap; } .tabs button { flex: 1 1 40%; } .filters { flex-direction: column; align-items: stretch; } .grow { min-width: 0; } .filters label, .filters > button { width: 100%; } .label-chips button { width: auto; } .edit-item .filters > label { min-width: 0; } }
+
+/* Compact read-only fleet detail. Import and editing layouts stay independent. */
+.record-detail { background: #151e29; color: #e6edf5; border-color: #344456; box-shadow: none; }
+.record-detail .muted, .record-detail .stats { color: #a5b7ca; }
+.record-detail .section-heading { gap: 8px; margin-bottom: 8px; }
+.record-detail h2 { overflow-wrap: anywhere; }
+.record-detail .label-chips { margin: 8px 0; }
+.record-detail .tag { background: #263d4b; color: #c5e4df; border: 1px solid #41616b; }
+.record-detail .memo { margin: 8px 0; font-size: 13px; }
+.record-detail a { color: #8ed7ed; }
+.record-detail .actions { flex-direction: row; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.record-detail button.secondary { background: #243345; border-color: #4b6278; color: #e3edf7; }
+.record-detail button.secondary:hover { background: #344b62; }
+.record-detail button.danger { color: #ffb9ab !important; }
+.record-detail .notice { background: #343025; color: #f0dbab; border-color: #806e42; font-size: 12px; }
+.detail-fleet { margin-top: 18px; }
+.detail-fleet-title { display: flex; gap: 10px; align-items: baseline; font-size: 16px; margin: 0; padding: 8px 0; border-bottom: 2px solid #4f697e; }
+.detail-fleet-title small { font-size: 12px; color: #a5b7ca; font-weight: normal; }
+.detail-ships { display: flex; flex-direction: column; }
+.detail-ship { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); border-bottom: 1px solid #344456; padding: 12px 0; gap: 8px 16px; }
+.detail-ship-info, .detail-equipment { min-width: 0; overflow-wrap: anywhere; }
+.detail-ship-info h3 { margin: 2px 0; font-size: 17px; line-height: 1.4; }
+.detail-ship-type { font-size: 11px; color: #a5b7ca; }
+.detail-ship-type > span { color: #79bfcf; margin-right: 6px; }
+.detail-level { margin: 2px 0 6px; color: #dce9b3; font-size: 13px; font-weight: 600; }
+.detail-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3px 10px; margin: 0; font-size: 12px; }
+.detail-stats > div { display: flex; justify-content: space-between; gap: 3px; }
+.detail-stats dt { color: #a5b7ca; }
+.detail-stats dd { margin: 0; font-variant-numeric: tabular-nums; }
+.detail-id { color: #8fa3b8; font-size: 10px; }
+.detail-equipment ol { list-style: none; padding: 0; margin: 0; }
+.detail-equipment li { display: grid; grid-template-columns: 42px minmax(0,1fr); gap: 6px; padding: 5px 0; border-bottom: 1px solid #293849; font-size: 13px; line-height: 1.4; }
+.detail-equipment li:last-child { border-bottom: 0; }
+.detail-slot { font-size: 10px; color: #a5b7ca; padding-top: 2px; }
+.extra-slot .detail-slot { color: #b6d9a6; }
+.extra-slot { border-left: 2px solid #85ae76; padding-left: 4px !important; }
+.detail-item-values { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 9px; font-size: 11px; color: #b4c2d1; }
+.detail-item-values b { color: #f3d58c; font-weight: 600; }
+.detail-item-values small { color: #8fa3b8; font-size: 10px; }
+.detail-slot-note, .detail-empty { font-size: 11px; color: #afbdce; margin: 0; padding: 6px 0; }
+.detail-slot-note { grid-column: 1 / -1; }
+@media (max-width: 640px) {
+  .record-detail { padding: 14px 10px; }
+  .record-detail .section-heading > button { width: auto; margin-left: auto; font-size: 12px; padding: 7px 10px; }
+  .record-detail .actions > button { flex: 1 1 calc(50% - 8px); width: auto; padding: 9px 6px; font-size: 12px; }
+  .detail-ship { grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); gap: 6px 10px; padding: 10px 0; }
+  .detail-ship-info h3 { font-size: 15px; }
+  .detail-stats { grid-template-columns: minmax(0,1fr); gap: 1px; font-size: 11px; }
+  .detail-equipment li { grid-template-columns: 33px minmax(0,1fr); gap: 4px; font-size: 12px; padding: 5px 0; }
+}
+
+/* Reference layout: compact text rows and blue separators. */
+.record-detail { background: #231f25; border-color: #403d4b; }
+.detail-fleet-title { border-color: #287bad; padding: 4px 0; }
+.detail-ship { grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); border-color: #287bad; padding: 7px 0; gap: 4px 10px; }
+.detail-identity { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 6px; line-height: 1.35; }
+.detail-identity h3 { font-size: 18px; margin: 0; font-weight: 500; }
+.detail-ship-type { color: #82a9f1; font-size: 11px; }
+.detail-level { display: flex; flex-wrap: wrap; gap: 3px 12px; margin: 4px 0; color: #ece8ec; font-size: 12px; font-weight: normal; }
+.detail-stats { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 11px; }
+.detail-stats > div { justify-content: start; gap: 4px; }
+.detail-stats dt { color: #a9a5b1; }
+.detail-equipment li { grid-template-columns: 28px minmax(0,1fr); gap: 4px; padding: 2px 0; border: 0; font-size: 12px; line-height: 1.4; }
+.detail-item-content { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; min-width: 0; }
+.detail-item-values { margin-left: auto; gap: 5px; font-size: 10px; }
+.detail-item-values b { color: #66c8a4; }
+.detail-slot { color: #79a1b7; padding-top: 1px; font-size: 9px; }
+.extra-slot { border: 0; padding-left: 0 !important; margin-top: 5px; }
+.detail-slot-note { font-size: 10px; line-height: 1.4; padding: 2px 0; }
+@media (max-width: 640px) {
+  .detail-ship { grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); padding: 7px 0; gap: 4px 8px; }
+  .detail-identity h3 { font-size: 16px; }
+  .detail-equipment li { grid-template-columns: 24px minmax(0,1fr); padding: 2px 0; font-size: 11px; }
+  .detail-stats { display: flex; gap: 2px 8px; }
+}
