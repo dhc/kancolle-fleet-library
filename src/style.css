@@ -157,3 +157,33 @@ button.chip { min-height: 36px; padding: 4px 10px; font-size: 12px; }
   .detail-equipment li { grid-template-columns: 24px minmax(0,1fr); padding: 2px 0; font-size: 11px; }
   .detail-stats { display: flex; gap: 2px 8px; }
 }
+
+.quick-import {
+  max-width: 44rem;
+}
+.quick-import fieldset {
+  min-inline-size: 0;
+}
+.quick-import h2 {
+  font-size: 1rem;
+}
+.quick-fleets {
+  display: grid;
+  gap: .5rem;
+  padding: 0;
+  list-style: none;
+}
+.quick-fleets li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .75rem;
+}
+.quick-import .label-chips {
+  margin-block: .75rem;
+}
+.quick-import .chip {
+  min-height: 44px;
+}
+.quick-import textarea {
+  min-height: 6rem;
+}

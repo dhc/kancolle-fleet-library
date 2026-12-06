@@ -1,4 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
+import { sharePost } from '../share-post';
+
+// Keep Playwright request routing independent of service worker pass-through.
+test.use({ serviceWorkers: 'block' });
+
 const A = '11111111-1111-4111-8111-111111111111'; const B = '22222222-2222-4222-8222-222222222222';
 const KEY = 'fleet-library.auth.127.0.0.1:54329';
 function session(id: string) {
@@ -10,7 +15,7 @@ async function seed(page: Page, id: string) {
   await page.addInitScript(({ key, value }) => { if (!sessionStorage.getItem('auth-seeded')) { localStorage.setItem(key, JSON.stringify(value)); sessionStorage.setItem('auth-seeded', '1'); } }, { key: KEY, value: session(id) });
 }
 async function backend(page: Page) {
-  const rows = new Map<string, any[]>([[A, []], [B, []]]); let fail = false;
+  const rows = new Map<string, any[]>([[A, []], [B, []]]); let fail = false; let loseResponse = false;
   await page.route('http://127.0.0.1:54329/**', async route => {
     const request = route.request();
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
@@ -32,11 +37,16 @@ async function backend(page: Page) {
         const r = w.record; const row = { id: r.id, user_id: uid, name: r.name, deck: r.deck, memo: r.memo, reference_urls: r.referenceUrls, fleet_labels: r.labels.map((l: any) => ({ kind: l.kind, label_key: l.key, name: l.name, user_id: uid, fleet_id: r.id })), created_at: prev?.created_at ?? new Date().toISOString(), updated_at: new Date().toISOString(), revision: (prev?.revision ?? 0) + 1 };
         if (index < 0) next.push(row); else next[index] = row; saved.push(row);
       }
-      rows.set(uid, next); return reply(saved);
+      rows.set(uid, next);
+      if (loseResponse) {
+        loseResponse = false;
+        return reply({ code: '50000', message: 'response lost after insert' }, 503);
+      }
+      return reply(saved);
     }
     return reply({ message: 'unexpected mock request' }, 404);
   });
-  return { rows, failNext: () => { fail = true; } };
+  return { rows, failNext: () => { fail = true; }, loseNextWriteResponse: () => { loseResponse = true; } };
 }
 async function localSeed(page: Page) {
   await page.evaluate(async r => { await new Promise<void>((resolve, reject) => {
@@ -107,4 +117,78 @@ test('account actions wait for pending logout cleanup (API mocked)', async ({ pa
   release();
   await expect(page.getByRole('button', { name: 'Googleでログイン', exact: true })).toBeEnabled();
   expect(await page.evaluate(key => localStorage.getItem(key), KEY)).toBeNull();
+});
+
+test('quick registration uses the scoped API and keeps recent labels separate (API mocked)', async ({ page }) => {
+  const mock = await backend(page);
+  await seed(page, A);
+  const quick = './?action=quick-import';
+  const source = JSON.stringify({ version: 4, f1: { s1: { id: 1, future: true } } });
+  await page.goto(quick);
+  await expect(page.getByText('ログイン中: alice@example.test')).toBeVisible();
+  await page.getByRole('textbox', { name: 'デッキビルダー v4 JSON' }).fill(source);
+  await page.getByRole('button', { name: '編成を読み込む' }).click();
+  await page.getByText('ラベルを追加・検索', { exact: true }).click();
+  await page.getByRole('textbox', { name: '自由ラベル' }).fill('Aのラベル');
+  await page.getByRole('button', { name: '自由ラベルを付与' }).click();
+  await page.getByRole('button', { name: 'ライブラリに保存' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'を登録しました。' })).toBeVisible();
+  expect(mock.rows.get(A)).toHaveLength(1);
+  expect(mock.rows.get(A)![0].deck).toEqual(JSON.parse(source));
+  expect(mock.rows.get(B)).toHaveLength(0);
+  await page.goto(quick);
+  await page.getByRole('textbox', { name: 'デッキビルダー v4 JSON' }).fill(source);
+  await page.getByRole('button', { name: '編成を読み込む' }).click();
+  await expect(page.getByRole('button', { name: 'Aのラベル', exact: true })).toBeVisible();
+  await page.evaluate(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), { key: KEY, value: session(B) });
+  await page.reload();
+  await expect(page.getByText('ログイン中: bob@example.test')).toBeVisible();
+  await page.getByRole('textbox', { name: 'デッキビルダー v4 JSON' }).fill(source);
+  await page.getByRole('button', { name: '編成を読み込む' }).click();
+  await expect(page.getByRole('button', { name: 'Aのラベル', exact: true })).toHaveCount(0);
+});
+
+test.describe('share transport', () => {
+  test.use({ serviceWorkers: 'allow' });
+
+  test('signed-out share resumes after OAuth and cannot transfer to a different account (API mocked)', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Chromium Web Share Target transport');
+    const mock = await backend(page);
+    const base = 'http://127.0.0.1:4179/kancolle-fleet-library/';
+    await page.route('http://127.0.0.1:54329/auth/v1/authorize?*', route => route.fulfill({
+      status: 302, headers: { location: `${base}?code=synthetic-code` },
+    }));
+    await page.route('http://127.0.0.1:54329/auth/v1/token?*', route => {
+      const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+      return route.request().method() === 'OPTIONS'
+        ? route.fulfill({ status: 204, headers })
+        : route.fulfill({ headers, json: session(A) });
+    });
+    await page.goto('./');
+    await sharePost(page, JSON.stringify({ version: 4, f1: { s1: { id: 1 } } }));
+    const shareId = new URL(page.url()).searchParams.get('share');
+    expect(shareId).toBeTruthy();
+    await expect(page.getByText('共有した編成を開くには', { exact: false })).toBeVisible();
+    await page.getByRole('button', { name: 'Googleでログイン' }).click();
+    await expect(page.getByText('ログイン中: alice@example.test')).toBeVisible();
+    await expect(page.getByText('1艦隊を読み込みました。')).toBeVisible();
+    expect(new URL(page.url()).searchParams.get('share')).toBe(shareId);
+    expect(mock.rows.get(A)).toHaveLength(0);
+
+    await page.evaluate(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), { key: KEY, value: session(B) });
+    await page.reload();
+    await expect(page.getByText('ログイン中: bob@example.test')).toBeVisible();
+    await expect(page.getByRole('alert')).toContainText('このアカウントでは開けません');
+    await expect(page.getByRole('button', { name: 'ライブラリに保存' })).toBeDisabled();
+    expect(mock.rows.get(B)).toHaveLength(0);
+
+    await page.evaluate(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), { key: KEY, value: session(A) });
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'ライブラリに保存' })).toBeEnabled();
+    mock.loseNextWriteResponse();
+    await page.getByRole('button', { name: 'ライブラリに保存' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'を登録しました。' })).toBeVisible();
+    expect(mock.rows.get(A)).toHaveLength(1);
+    expect(mock.rows.get(A)![0].id).toBe(shareId);
+  });
 });

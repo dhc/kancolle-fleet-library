@@ -2,6 +2,11 @@ import { expect, test } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { readFileSync } from 'node:fs';
 import { newRecord } from '../../src/library';
+import { sharePost } from '../share-post';
+
+// Keep Playwright request routing independent of service worker pass-through.
+test.use({ serviceWorkers: 'block' });
+
 const api = process.env.LOCAL_SUPABASE_URL ?? '';
 const key = process.env.LOCAL_SUPABASE_ANON_KEY ?? '';
 if (!key || !['127.0.0.1', 'localhost', '[::1]'].includes(new URL(api).hostname)) throw new Error('Real UI integration requires a loopback API and public key.');
@@ -83,4 +88,47 @@ test('real local auth refresh, migration, edit conflict, restore, logout and use
   } finally {
     for (const c of [a, b]) { const { data } = await c.rpc('fleet_read_snapshot'); if (Array.isArray(data)) for (const r of data) await c.rpc('fleet_delete', { p_id: r.id, p_revision: r.revision }); await c.auth.signOut(); }
   }
+});
+
+test.describe('share transport', () => {
+  test.use({ serviceWorkers: 'allow' });
+
+  test('quick shared registration saves to the real local Supabase once and is visible in the library', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Chromium Web Share Target transport');
+    const client = createClient(api, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data, error } = await client.auth.signUp({
+      email: `quick-${crypto.randomUUID()}@example.test`,
+      password: `${crypto.randomUUID()}aA1!`,
+    });
+    if (error || !data.session) throw new Error(`Local signup failed: ${error?.code ?? 'no session'}`);
+    await page.addInitScript(({ key, session }) => localStorage.setItem(key, JSON.stringify(session)), {
+      key: storageKey, session: data.session,
+    });
+    const deck = { version: 4, f3: { s7: { id: '327', items: { i4: { id: 131, rf: '4', future: true } } } } };
+    try {
+      await page.goto('./');
+      await sharePost(page, JSON.stringify(deck), true);
+      const shareUrl = page.url();
+      await page.reload();
+      await expect(page.getByText('1艦隊を読み込みました。')).toBeVisible();
+      expect((await client.rpc('fleet_read_snapshot')).data).toEqual([]);
+      await page.getByRole('button', { name: 'ライブラリに保存' }).click();
+      await expect(page.getByRole('status').filter({ hasText: 'を登録しました。' })).toBeVisible();
+      await page.getByRole('link', { name: '編成ライブラリを開く' }).click();
+      await expect(page.locator('.record-card')).toHaveCount(1);
+      await expect(page.locator('.record-card')).toContainText('未分類');
+      await page.goto(shareUrl);
+      await expect(page.getByRole('button', { name: 'ライブラリに保存' })).toBeDisabled();
+      const saved = await client.rpc('fleet_read_snapshot');
+      expect(saved.error).toBeNull();
+      expect(saved.data).toHaveLength(1);
+      expect(saved.data[0]).toMatchObject({ user_id: data.session.user.id, deck, fleet_labels: [] });
+    } finally {
+      const saved = await client.rpc('fleet_read_snapshot');
+      if (Array.isArray(saved.data)) {
+        for (const record of saved.data) await client.rpc('fleet_delete', { p_id: record.id, p_revision: record.revision });
+      }
+      await client.auth.signOut();
+    }
+  });
 });
