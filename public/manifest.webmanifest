@@ -3,7 +3,7 @@
   "name": "艦これ編成ライブラリ",
   "short_name": "編成ライブラリ",
   "lang": "ja",
-  "start_url": "./",
+  "start_url": "./?action=quick-import",
   "scope": "./",
   "display": "standalone",
   "theme_color": "#153e49",

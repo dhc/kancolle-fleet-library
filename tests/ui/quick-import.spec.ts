@@ -50,13 +50,18 @@ test('quick import rejects invalid clipboard data, falls back to paste and reuse
   await expect(page.locator('.record-card').filter({ hasText: '未分類' })).toHaveCount(1);
 });
 
-test('quick import reads an already-permitted clipboard on launch', async ({ page }) => {
+test('quick import reads an already-permitted clipboard on launch', async ({ page, request }) => {
   await page.addInitScript(text => {
     Object.defineProperty(document, 'hasFocus', { value: () => true });
     Object.defineProperty(navigator, 'permissions', { value: { query: async () => ({ state: 'granted' }) } });
     Object.defineProperty(navigator, 'clipboard', { value: { readText: async () => text } });
   }, source);
-  await page.goto('./?action=quick-import');
+  const response = await request.get('./manifest.webmanifest');
+  expect(response.ok()).toBe(true);
+  const manifest = await response.json();
+  expect(manifest.id).toBe('./');
+  expect(manifest.start_url).toBe('./?action=quick-import');
+  await page.goto(new URL(manifest.start_url, response.url()).href);
   await expect(page.getByText('2艦隊を読み込みました。')).toBeVisible();
   await expect(page.getByRole('button', { name: 'ライブラリに保存' })).toBeEnabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
