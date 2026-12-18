@@ -24,7 +24,7 @@ export function DeckPreview({ deck }: { deck: Deck }) {
     return ship ? <Ship key={position} ship={ship} /> : <div className="empty-slot" key={position}>{position} · 未指定の艦位置</div>;
   })}</div></section>)}</>;
 }
-export default function ImportPanel({ registration, onDirty }: { registration?: (deck: Deck, selected: FleetKey[]) => ReactNode; onDirty?: (dirty: boolean) => void }) {
+export default function ImportPanel({ registration, onDirty, onCancel, cancelDisabled = false }: { registration?: (deck: Deck, selected: FleetKey[]) => ReactNode; onDirty?: (dirty: boolean) => void; onCancel?: () => void; cancelDisabled?: boolean }) {
   const [text, setText] = useState('');
   const [deck, setDeck] = useState<Deck | null>(null);
   const [selected, setSelected] = useState<FleetKey[]>([]);
@@ -48,7 +48,7 @@ export default function ImportPanel({ registration, onDirty }: { registration?: 
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   return <>
-      <section className="intro"><h2>編成を読み込んで、確かめる。</h2><p>航海日誌拡張版・kcanotifyのデッキビルダー v4 JSONを取り込めます。登録前の入力は再読み込みで消えます。</p></section>
+      <section className="intro"><h2>編成を読み込んで、確かめる。</h2><p>航海日誌拡張版・kcanotifyのデッキビルダー v4 JSONを取り込めます。登録前の入力は再読み込みで消えます。</p>{onCancel && <button className="secondary" disabled={cancelDisabled || loading} onClick={onCancel}>登録を取り消す</button>}</section>
       <section className="panel" aria-labelledby="import-title">
         <div className="section-heading"><span className="step">01</span><h2 id="import-title">JSONを取り込む</h2></div>
         <label htmlFor="deck-input">デッキビルダー v4 JSON（最大1 MiB）</label>

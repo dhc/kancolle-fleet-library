@@ -45,6 +45,10 @@ export default function App({ repository: supplied, cloud = false, owner = 'loca
   const [dirty, setDirty] = useState(false);
   const [detailSequence, setDetailSequence] = useState(0);
   const register = useRegistration(repository, owner);
+  const [registering, setRegistering] = useState(false);
+  function clearRegistration() {
+    setImportKey(k => k + 1); setDirty(false); setImporting(false);
+  }
   useEffect(() => { onDirty?.(dirty); return () => onDirty?.(false); }, [dirty, onDirty]);
   const canLeave = () => !dirty || confirm('保存していない入力・変更を破棄して移動しますか？');
   useEffect(() => { if (!dirty) return; const handler = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; }; window.addEventListener('beforeunload', handler); return () => window.removeEventListener('beforeunload', handler); }, [dirty]);
@@ -72,10 +76,16 @@ export default function App({ repository: supplied, cloud = false, owner = 'loca
     </section>
     {status && <p role="status">{status}</p>}
     {detail && <RecordDetail key={`${detail.id}:${detail.revision}:${detailSequence}`} record={detail} repository={repository} onRefresh={refresh} onClose={() => setDetailId(undefined)} onDirty={setDirty} />}
-    {importing && <ImportPanel key={importKey} onDirty={setDirty} registration={(deck, selected) => <Registration key={JSON.stringify(deck.raw)} deck={deck} selected={selected} context={context} onSave={async inputs => {
+    {importing && <ImportPanel key={importKey} onDirty={setDirty} cancelDisabled={registering} onCancel={() => {
+      if (!canLeave()) return;
+      clearRegistration(); setDetailId(undefined); setStatus('登録を取り消しました。');
+    }} registration={(deck, selected) => <Registration key={JSON.stringify(deck.raw)} deck={deck} selected={selected} context={context} onSave={async inputs => {
       if (!ready) throw new Error('保存領域を読み込めていません。既存データを確認してください。');
-      const created = await register(inputs, String(importKey));
-      setRecords(rows => [...rows, ...created]); setDirty(false); setImporting(false); setDetailId(created[0].id); setStatus(`${created.length}件の編成を登録しました。`);
+      setRegistering(true);
+      try {
+        const created = await register(inputs, String(importKey));
+        setRecords(rows => [...rows, ...created]); clearRegistration(); setDetailId(created[0].id); setStatus(`${created.length}件の編成を登録しました。`);
+      } finally { setRegistering(false); }
     }} />} />}
     <footer>非公式の個人制作アプリ · マスター出典: <a href="https://github.com/antest1/kcanotify-gamedata">kcanotify-gamedata</a> / <a href="https://github.com/KC3Kai/kc3-translations">KC3Kai</a> · <a href={`${import.meta.env.BASE_URL}licenses/antest1.txt`}>MIT (antest1)</a> / <a href={`${import.meta.env.BASE_URL}licenses/KC3Kai.txt`}>MIT (KC3Kai)</a> · <a href={`${import.meta.env.BASE_URL}licenses/npm-notices.txt`}>依存ライブラリのライセンス</a></footer>
   </main></>;

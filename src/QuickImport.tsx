@@ -40,7 +40,7 @@ export default function QuickImport({ repository, owner, shareId, shareError }: 
   const [saved, setSaved] = useState('');
   const busy = useRef(false);
   const inputEpoch = useRef(0);
-  const autoRead = useRef<Promise<string | undefined> | null>(null);
+  const [activeShareId, setActiveShareId] = useState(shareId);
   const register = useRegistration(repository, owner);
 
   function load(text: string) {
@@ -58,8 +58,8 @@ export default function QuickImport({ repository, owner, shareId, shareError }: 
 
   useEffect(() => {
     const epoch = ++inputEpoch.current;
-    if (shareId) {
-      void shareInbox('claim', shareId, owner).then(draft => {
+    if (activeShareId) {
+      void shareInbox('claim', activeShareId, owner).then(draft => {
         if (epoch !== inputEpoch.current) return;
         if (!draft) setError(unavailable);
         else {
@@ -71,19 +71,12 @@ export default function QuickImport({ repository, owner, shareId, shareError }: 
       }).finally(() => {
         if (epoch === inputEpoch.current) setReading(false);
       });
-    } else if (!shareError && navigator.clipboard?.readText && navigator.permissions) {
-      autoRead.current ??= navigator.permissions.query({ name: 'clipboard-read' as PermissionName })
-        .then(permission => permission.state === 'granted' && document.hasFocus() ? navigator.clipboard.readText() : undefined)
-        .catch(() => undefined);
-      void autoRead.current.then(text => {
-        if (epoch === inputEpoch.current && text?.trim()) load(text);
-      });
     }
     return () => { ++inputEpoch.current; };
-  }, [owner, shareId, shareError]);
+  }, [owner, activeShareId, shareError]);
 
   useEffect(() => {
-    if (!expiresAt || !shareId) return;
+    if (!expiresAt || !activeShareId) return;
     const timer = window.setTimeout(() => {
       setDeck(null);
       setSource('');
@@ -91,7 +84,7 @@ export default function QuickImport({ repository, owner, shareId, shareError }: 
       void shareInbox('purge').catch(() => undefined);
     }, Math.max(0, expiresAt - Date.now()));
     return () => clearTimeout(timer);
-  }, [expiresAt, shareId]);
+  }, [expiresAt, activeShareId]);
 
   async function readClipboard() {
     const epoch = ++inputEpoch.current;
@@ -116,16 +109,18 @@ export default function QuickImport({ repository, owner, shareId, shareError }: 
     setError('');
     try {
       const inputs = importInputs(deck, selected, 'set', metadata);
-      if (shareId && !await shareInbox('claim', shareId, owner)) throw new Error(unavailable);
-      const [record] = await register(inputs, String(inputEpoch.current), shareId);
-      if (shareId) {
-        await shareInbox('discard', shareId, owner).catch(() => undefined);
+      if (activeShareId && !await shareInbox('claim', activeShareId, owner)) throw new Error(unavailable);
+      await register(inputs, String(inputEpoch.current), activeShareId);
+      if (activeShareId) {
+        await shareInbox('discard', activeShareId, owner).catch(() => undefined);
       }
       history.replaceState(history.state, '', base);
       setExpiresAt(undefined);
       setDeck(null);
       setSource('');
-      setSaved(record.name);
+      setSelected([]); setLabels([]); setReading(false); ++inputEpoch.current;
+      setActiveShareId(undefined);
+      setSaved('編成');
     } catch (e) { setError((e as Error).message); }
     finally {
       busy.current = false;
@@ -138,7 +133,8 @@ export default function QuickImport({ repository, owner, shareId, shareError }: 
     busy.current = true;
     setSaving(true);
     try {
-      if (shareId) await shareInbox('discard', shareId, owner);
+      if (activeShareId) await shareInbox('discard', activeShareId, owner);
+      ++inputEpoch.current; setDeck(null); setSource(''); setSelected([]); setLabels([]); setExpiresAt(undefined);
       location.assign(destination);
     } catch (e) {
       setError((e as Error).message);
@@ -148,15 +144,16 @@ export default function QuickImport({ repository, owner, shareId, shareError }: 
   }
 
   return <main className="quick-import"><h1>編成の簡易登録</h1>
-    {saved ? <section className="panel">
-      <p role="status">「{saved}」を登録しました。</p>
+    {saved && <section className="panel">
+      <p role="status">編成を登録しました。</p>
       <a href={base}>編成ライブラリを開く</a>
-    </section> : <section className="panel" aria-label="簡易登録">
+    </section>}
+    <section className="panel" aria-label="簡易登録">
       <fieldset disabled={saving}>
         <legend>編成共有JSON</legend>
         {reading && <p role="status">編成JSONを読み込んでいます…</p>}
         {error && <p role="alert" className="error">{error}</p>}
-        {!shareId && <>
+        {!activeShareId && <>
           {!deck && <button disabled={reading} onClick={() => void readClipboard()}>クリップボードから読み込む</button>}
           <details open={!deck}>
             <summary>JSONを貼り付ける</summary>
@@ -199,11 +196,11 @@ export default function QuickImport({ repository, owner, shareId, shareError }: 
         </>}
         <div className="actions">
           <button disabled={!deck || !selected.length || reading} onClick={() => void save()}>ライブラリに保存</button>
-          {shareId && !deck && !reading && <button className="secondary" onClick={() => void cancel(quickImportUrl)}>共有を取り消して貼り付ける</button>}
+          {activeShareId && !deck && !reading && <button className="secondary" onClick={() => void cancel(quickImportUrl)}>共有を取り消して貼り付ける</button>}
           <button className="secondary" onClick={() => void cancel(base)}>取り消してライブラリへ</button>
         </div>
       </fieldset>
       {saving && <p role="status">処理中…</p>}
-    </section>}
+    </section>
   </main>;
 }

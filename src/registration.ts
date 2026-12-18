@@ -50,6 +50,7 @@ export function useRegistration(repository: FleetRepository, owner: string) {
         localStorage.setItem(recentKey(owner), JSON.stringify([...unique.values()].slice(0, 12)));
       }
     } catch { /* Saving a fleet does not depend on optional history. */ }
+    pending.current = null;
     return created;
   };
 }

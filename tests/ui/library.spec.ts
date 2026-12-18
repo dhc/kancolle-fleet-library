@@ -108,6 +108,29 @@ test('expedition context and storage failure retain registration input', async (
   await expect(page.getByLabel('編成名', { exact: true })).not.toHaveValue('');
   await expect(page.getByLabel('デッキビルダー v4 JSON（最大1 MiB）')).not.toHaveValue('');
 });
+
+test('registration completion and confirmed cancellation leave a fresh form', async ({ page }) => {
+  await page.goto('./'); await importFixture(page);
+  await page.getByLabel('編成名', { exact: true }).fill('保存する編成');
+  await page.getByRole('button', { name: 'ライブラリに保存', exact: true }).click();
+  await expect(page.getByRole('region', { name: '編成登録' })).toHaveCount(0);
+  await expect(page.getByLabel('デッキビルダー v4 JSON（最大1 MiB）')).toHaveCount(0);
+  await page.getByRole('button', { name: '編成を追加', exact: true }).click();
+  await expect(page.getByLabel('デッキビルダー v4 JSON（最大1 MiB）')).toHaveValue('');
+  await importFixture(page);
+  await page.getByLabel('編成名', { exact: true }).fill('取り消す編成');
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.getByRole('button', { name: '登録を取り消す', exact: true }).click();
+  await expect(page.getByLabel('編成名', { exact: true })).toHaveValue('取り消す編成');
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: '登録を取り消す', exact: true }).click();
+  await expect(page.getByRole('region', { name: '編成登録' })).toHaveCount(0);
+  await expect(page.locator('.record-card')).toHaveCount(1);
+  await page.getByRole('button', { name: '編成を追加', exact: true }).click();
+  await expect(page.getByLabel('デッキビルダー v4 JSON（最大1 MiB）')).toHaveValue('');
+  await importFixture(page);
+  await expect(page.getByLabel('編成名', { exact: true })).not.toHaveValue('取り消す編成');
+});
 test('unsaved navigation is confirmed and unsupported storage does not reset data', async ({ page }) => {
   await page.goto('./'); await importFixture(page);
   page.once('dialog', dialog => dialog.dismiss());

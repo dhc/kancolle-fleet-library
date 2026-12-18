@@ -10,6 +10,9 @@
 - 最近使用したラベルはブラウザ内でユーザーごとに最大12件。共有 POST の原本は15分の有効期限付きで IndexedDB に保管し、OAuth 復帰・保存・取消・期限切れを処理する。共有 ID を保存 ID と共用して再読み込みや保存応答紛失時の重複を防ぐ。
 - ユニット63件、型チェック、production build、マスター・ライセンス・リポジトリ監査が成功。Chromium／Firefox／WebKit の PC・スマホ幅で通常 UI 68件、クラウド模擬 UI 32件が成功。各グループの4スキップは Chromium 専用の共有シナリオに対する Firefox／WebKit 分。Chromium で Clipboard API、Manifest のインストール要件エラーなし、Service Worker の scope、テキスト／JSON ファイル POST を確認した。
 - ローカル Supabase は Docker イメージ取得のレート制限と容量不足で起動できず、実スタック用の追加 UI 試験は未実施。Android 実機のインストール・ショートカット・各共有元からの共有、実 Google OAuth、本番 Supabase 保存は未確認。[Android 受入手順](pwa-acceptance.md)に記載した。Pages 公開 workflow は承認待ち。
+## 登録フォームのクリア修正（2026-12-18）
+
+登録成功・確認済みの取り消しで入力／プレビューと再試行用データを破棄し、次回追加は空フォームにする。取り消しボタンを追加し、保存処理中は無効。取り消し確認拒否・保存失敗では入力を保持する。ユニット63件、型チェック、ビルド成功。3ブラウザ×PC／スマホ幅で登録・取り消し・失敗時保持・既存編集出力の回帰30件を確認。初回sandbox内のVite一時ファイルEPERMは権限付き再実行で解消。今回Pages未公開、実スマホ未確認。DB・保存済み編成データの変更なし。
 
 2026-12-04公開完了: ユーザー承認により18119835e1e4244a5c4cc880ae715cc5a07ea1c8をRun #3（https://github.com/dhc/kancolle-fleet-library/actions/runs/47316889391）でPagesへ公開。GitHub上のunit・型/build・UI・security/audit等とbuild／deployが成功。公開HTML／CSS／JSはHTTP200、新しいdetail-identity／detail-item-contentと背景色を配信assetで確認。実スマホでの今回新UIの最終目視はユーザー確認待ち。DB・既存データ・OAuth設定は変更なし。以下のPages未公開は過去時点の記録。
 

@@ -50,7 +50,7 @@ test('quick import rejects invalid clipboard data, falls back to paste and reuse
   await expect(page.locator('.record-card').filter({ hasText: '未分類' })).toHaveCount(1);
 });
 
-test('quick import reads an already-permitted clipboard on launch', async ({ page, request }) => {
+test('quick import keeps consumed clipboard data out until explicitly requested', async ({ page, request }) => {
   await page.addInitScript(text => {
     Object.defineProperty(document, 'hasFocus', { value: () => true });
     Object.defineProperty(navigator, 'permissions', { value: { query: async () => ({ state: 'granted' }) } });
@@ -62,8 +62,17 @@ test('quick import reads an already-permitted clipboard on launch', async ({ pag
   expect(manifest.id).toBe('./');
   expect(manifest.start_url).toBe('./?action=quick-import');
   await page.goto(new URL(manifest.start_url, response.url()).href);
+  await expect(page.getByRole('textbox', { name: 'デッキビルダー v4 JSON' })).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'ライブラリに保存' })).toBeDisabled();
+  await page.getByRole('button', { name: 'クリップボードから読み込む' }).click();
   await expect(page.getByText('2艦隊を読み込みました。')).toBeVisible();
   await expect(page.getByRole('button', { name: 'ライブラリに保存' })).toBeEnabled();
+  await page.getByRole('button', { name: 'ライブラリに保存' }).click();
+  await expect(page.getByRole('textbox', { name: 'デッキビルダー v4 JSON' })).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'ライブラリに保存' })).toBeDisabled();
+  await page.getByRole('button', { name: '取り消してライブラリへ' }).click();
+  await page.getByRole('link', { name: '編成の簡易登録' }).click();
+  await expect(page.getByRole('textbox', { name: 'デッキビルダー v4 JSON' })).toHaveValue('');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
