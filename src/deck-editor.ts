@@ -1,4 +1,11 @@
-import { isObject, parseDeck, type FleetKey, type Json, type JsonObject } from './deck';
+import { exportSelected, isObject, parseDeck, type FleetKey, type Json, type JsonObject } from './deck';
+export function removeFleet(raw: JsonObject, key: FleetKey): JsonObject {
+  const deck = parseDeck(JSON.stringify(raw));
+  if (!deck.fleets.some(f => f.key === key)) throw new Error('艦隊がありません。');
+  const remaining = deck.fleets.filter(f => f.key !== key).map(f => f.key);
+  if (!remaining.length) throw new Error('少なくとも1艦隊を残してください。');
+  return JSON.parse(exportSelected(deck, remaining)) as JsonObject;
+}
 export type DeckChange =
   | { type: 'field'; fleet: FleetKey; ship: string; item?: string; field: 'id' | 'lv' | 'luck' | 'rf' | 'mas'; value: string }
   | { type: 'addShip'; fleet: FleetKey; ship: string; id: number }

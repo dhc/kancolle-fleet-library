@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { isObject, parseDeck, type JsonObject, type FleetKey } from './deck';
-import { changeDeck, type DeckChange } from './deck-editor';
+import { changeDeck, removeFleet, type DeckChange } from './deck-editor';
 import { findShip, master, shipName, itemName } from './master';
 function EditField({ label, value, onEdit, list }: { label: string; value: unknown; onEdit: (text: string) => void; list?: string }) {
   return <label>{label}<input key={String(value)} aria-label={label} inputMode="numeric" list={list} defaultValue={value === undefined ? '' : String(value)} onBlur={e => onEdit(e.target.value)} /></label>;
@@ -9,6 +9,7 @@ export function DeckEditor({ raw, onChange, onError }: { raw: JsonObject; onChan
   const [addId, setAddId] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const deck = parseDeck(JSON.stringify(raw));
+  const hasExternalMetadata = Object.keys(raw).some(key => !['version', 'hqlv', 'f1', 'f2', 'f3', 'f4'].includes(key));
   function apply(change: DeckChange) {
     const key = `${change.fleet}.${change.ship}.${'item' in change ? change.item : ''}.${change.type === 'field' ? change.field : change.type}`;
     try {
@@ -21,7 +22,15 @@ export function DeckEditor({ raw, onChange, onError }: { raw: JsonObject; onChan
     <p className="notice">入力欄を離れると下書きに反映します。ID差し替えでも他の値は保持します。艦や装備の削除はその位置の未知情報も削除します。並べ替えは位置を交換し、外部メタデータ内の参照は変更しません。保存前にプレビューで確認してください。</p>
     <datalist id="ship-master">{master.ships.filter(s => s.id < 1500).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</datalist>
     <datalist id="item-master">{master.equipment.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</datalist>
-    {deck.fleets.map(f => <section key={f.key}><h3>第{f.key.slice(1)}艦隊の編集</h3>{f.ships.map(s => {
+    {hasExternalMetadata && <p className="notice">関連が不明な艦隊外メタデータがあるため、艦隊単位の削除はできません。</p>}
+    {deck.fleets.map(f => <section key={f.key}><div className="section-heading"><h3>第{f.key.slice(1)}艦隊の編集</h3><button className="secondary danger" disabled={deck.fleets.length === 1 || hasExternalMetadata} onClick={() => {
+      if (!confirm(`第${f.key.slice(1)}艦隊の艦娘・装備・艦隊内の未知項目を削除しますか？「変更を保存」するまで確定しません。`)) return;
+      try {
+        const next = removeFleet(raw, f.key);
+        const nextErrors = Object.fromEntries(Object.entries(errors).filter(([key]) => !key.startsWith(`${f.key}.`)));
+        setErrors(nextErrors); onError(Object.values(nextErrors).join(' ')); onChange(next);
+      } catch (e) { onError((e as Error).message); }
+    }}>{`第${f.key.slice(1)}艦隊を削除`}</button></div>{deck.fleets.length === 1 && <p className="muted">少なくとも1艦隊を残してください。</p>}{f.ships.map(s => {
       const path = `${f.key}.${s.position}`;
       const fleetRaw = raw[f.key] as JsonObject; const shipRaw = fleetRaw[s.position] as JsonObject;
       const itemRaw = isObject(shipRaw.items) ? shipRaw.items : {};

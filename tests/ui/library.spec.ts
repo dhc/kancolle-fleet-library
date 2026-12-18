@@ -7,6 +7,39 @@ async function importFixture(page: import('@playwright/test').Page) {
   await page.getByLabel('デッキビルダー v4 JSON（最大1 MiB）').fill(JSON.stringify(source));
   await page.getByRole('button', { name: '編成を読み込む', exact: true }).click();
 }
+
+test('remove individual fleets, cancel the draft, then save and export the remaining fleet', async ({ page }) => {
+  await page.goto('./'); await importFixture(page);
+  await page.getByRole('button', { name: 'ライブラリに保存', exact: true }).click();
+  const detail = page.getByRole('region', { name: '編成詳細' });
+  await detail.getByRole('button', { name: '編成を編集', exact: true }).click();
+  await page.getByText('艦娘・装備を軽微に編集', { exact: true }).click();
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.getByRole('button', { name: '第2艦隊を削除', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '第2艦隊の編集', exact: true })).toBeVisible();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: '第2艦隊を削除', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '第2艦隊の編集', exact: true })).toHaveCount(0);
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: '編集を取り消す', exact: true }).click();
+  await expect(detail.getByRole('region', { name: '第2艦隊', exact: true })).toBeVisible();
+  await detail.getByRole('button', { name: '編成を編集', exact: true }).click();
+  await page.getByText('艦娘・装備を軽微に編集', { exact: true }).click();
+  for (const n of [2, 3, 4]) {
+    page.once('dialog', dialog => dialog.accept());
+    await page.getByRole('button', { name: `第${n}艦隊を削除`, exact: true }).click();
+  }
+  await expect(page.getByRole('button', { name: '第1艦隊を削除', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: '変更を保存', exact: true }).click();
+  await expect(detail.getByRole('button', { name: '編成を編集', exact: true })).toBeVisible();
+  await expect(detail.getByRole('region', { name: '第2艦隊', exact: true })).toHaveCount(0);
+  await page.reload(); await page.locator('.record-card').click();
+  await page.getByText('保存済みJSONを見る', { exact: true }).click();
+  expect(JSON.parse(await page.getByLabel('保存済みJSON').inputValue())).toEqual({ version: source.version, f1: source.f1 });
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'v4 JSONをダウンロード', exact: true }).click();
+  expect(JSON.parse(readFileSync((await (await download).path())!, 'utf8'))).toEqual({ version: source.version, f1: source.f1 });
+});
 test('register from map, cross-label lookup, edit and export without unrelated data loss', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto('./');

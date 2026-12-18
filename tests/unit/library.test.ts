@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { IndexedDbFleetRepository } from '../../src/repository';
 import { customLabel, filterRecords, importInputs, newRecord, normalizeLabels, updatedRecord } from '../../src/library';
 import { parseDeck } from '../../src/deck';
-import { changeDeck } from '../../src/deck-editor';
+import { changeDeck, removeFleet } from '../../src/deck-editor';
 // @ts-expect-error Build-time JS module.
 import { expeditionClass, questPeriod } from '../../scripts/classification.mjs';
 const deck = parseDeck(readFileSync('tests/fixtures/deckbuilder/logbook-v4.json', 'utf8'));
@@ -68,6 +68,17 @@ describe('IndexedDB adapter', () => {
   });
 });
 describe('surgical deck editing', () => {
+  it('removes only the requested fleet without renumbering or mutating retained data', () => {
+    const raw = { version: 4, hqlv: '120', f1: { s1: { id: '1', future: ['keep'] } }, f2: { extra: 'remove' }, f4: { s7: { id: 2, items: { ix: { id: '3' } } } } };
+    expect(removeFleet(raw, 'f2')).toEqual({ version: 4, hqlv: '120', f1: raw.f1, f4: raw.f4 });
+    expect(raw.f2).toEqual({ extra: 'remove' });
+    expect(removeFleet(removeFleet(raw, 'f2'), 'f1')).toEqual({ version: 4, hqlv: '120', f4: raw.f4 });
+  });
+  it('protects the final fleet and metadata with unknown fleet associations', () => {
+    expect(() => removeFleet({ version: 4, f1: {} }, 'f1')).toThrow('1艦隊');
+    expect(() => removeFleet({ version: 4, f1: {}, f2: {}, a1: { fleet: 'f2' } }, 'f2')).toThrow('メタデータ');
+    expect(() => removeFleet({ version: 4, f1: {} }, 'f2')).toThrow('ありません');
+  });
   it('changes one field only and keeps string representations and unknown information', () => {
     const raw = structuredClone(deck.raw); raw.a1 = { unknown: ['f3', true] };
     const next = changeDeck(raw, { type: 'field', fleet: 'f3', ship: 's3', item: 'i4', field: 'rf', value: '8' });
