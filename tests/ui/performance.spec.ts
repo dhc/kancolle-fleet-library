@@ -16,3 +16,24 @@ for (const count of [100, 500]) test(`performance with ${count} synthetic record
   expect(loadMs).toBeLessThan(10000); expect(searchMs).toBeLessThan(2500); expect(detailMs).toBeLessThan(3000);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('returning to the list preserves its scroll offset and query',async({page})=>{
+ await page.goto('./');
+ await page.getByRole('button',{name:'編成を追加'}).click();
+ await page.getByLabel('デッキビルダー v4 JSON（最大1 MiB）').fill(JSON.stringify(raw));
+ await page.getByRole('button',{name:'編成を読み込む'}).click();
+ await page.getByLabel('編成名',{exact:true}).fill('位置確認');
+ await page.getByLabel('登録単位').selectOption('individual');
+ await page.getByLabel('ライブラリに保存').click();
+ await page.getByText('詳細を閉じる').click();
+ await page.setViewportSize({width:375,height:550});
+ await page.getByLabel('ライブラリ検索').fill('位置確認');
+ const list=page.locator('main.panes');
+ await page.locator('.record-card').last().scrollIntoViewIfNeeded();
+ const offset=await list.evaluate(el=>el.scrollTop);
+ expect(offset).toBeGreaterThan(0);
+ await page.locator('.record-card').last().click();
+ await page.getByText('詳細を閉じる').click();
+ await expect(page.getByLabel('ライブラリ検索')).toHaveValue('位置確認');
+ await expect.poll(()=>list.evaluate(el=>el.scrollTop)).toBe(offset);
+});

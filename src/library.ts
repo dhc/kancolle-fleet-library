@@ -54,9 +54,17 @@ export function updatedRecord(previous: FleetRecord, input: FleetInput): FleetRe
   return { ...previous, ...validateInput(input), updatedAt: new Date().toISOString(), revision: previous.revision + 1 };
 }
 export function sameLabel(a: Label, b: Label) { return a.kind === b.kind && a.key === b.key; }
+export function memoText(record: Pick<FleetInput,'memo'|'referenceUrls'>) {
+ const lines = new Set(record.memo.split(/\r?\n/));
+ return [record.memo,...new Set(record.referenceUrls.filter(url=>!lines.has(url)))].filter(Boolean).join('\n');
+}
+export function editableRecord(record:FleetRecord){
+ const memo=memoText(record);
+ return memo.length<=20000 ? {...record,memo,referenceUrls:[]} : record;
+}
 export function filterRecords(records: FleetRecord[], search = '', label?: Label, unclassified = false): FleetRecord[] {
   const words = search.normalize('NFKC').toLocaleLowerCase('ja').trim().split(/\s+/).filter(Boolean);
-  return records.filter(r => (!label || r.labels.some(l => sameLabel(l, label))) && (!unclassified || !r.labels.length) && words.every(w => `${r.name} ${r.memo} ${r.labels.map(l => l.name).join(' ')}`.normalize('NFKC').toLocaleLowerCase('ja').includes(w))).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id));
+  return records.filter(r => (!label || r.labels.some(l => sameLabel(l, label))) && (!unclassified || !r.labels.some(l=>l.kind!=='custom')) && words.every(w => `${r.name} ${memoText(r)} ${r.labels.map(l => l.name).join(' ')}`.normalize('NFKC').toLocaleLowerCase('ja').includes(w))).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id));
 }
 export function importInputs(deck: Deck, selected: FleetKey[], mode: 'set' | 'individual', metadata: Omit<FleetInput, 'deck'>): FleetInput[] {
   const keys = [...new Set(selected)].sort() as FleetKey[];

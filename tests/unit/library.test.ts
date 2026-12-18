@@ -122,3 +122,22 @@ describe('evidence-based classifications', () => {
     expect(expeditionClass({ api_damage_type: 9, api_reset_type: 9 }).combat).toBe('unknown');
   });
 });
+
+describe('unified memo',()=>{
+ it('includes old URLs in search and edits exactly once without touching the source',async()=>{
+ const {memoText,editableRecord}=await import('../../src/library');
+ const record=newRecord({...input(),memo:'参考\nhttps://example.org/a',referenceUrls:['https://example.org/a','https://example.org/b'],labels:[customLabel('旧ラベル')]});
+ expect(filterRecords([record],'example.org/b')).toEqual([record]);
+ const draft=editableRecord(record);
+ expect(draft.memo).toBe('参考\nhttps://example.org/a\nhttps://example.org/b');
+ expect(draft.referenceUrls).toEqual([]);
+ expect(record.referenceUrls).toHaveLength(2);
+ expect(memoText(draft)).toBe(memoText(record));
+ expect(updatedRecord(record,draft).labels).toEqual(record.labels);
+ });
+ it('retains the previous field if combining the two would exceed the storage limit',async()=>{
+ const {editableRecord}=await import('../../src/library');
+ const record=newRecord({...input(),memo:'あ'.repeat(20000),referenceUrls:['https://example.org/']});
+ expect(editableRecord(record)).toEqual(record);
+ });
+});

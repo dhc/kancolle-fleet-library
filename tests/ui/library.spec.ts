@@ -9,7 +9,7 @@ async function importFixture(page: import('@playwright/test').Page) {
 }
 
 test('remove individual fleets, cancel the draft, then save and export the remaining fleet', async ({ page }) => {
-  await page.goto('./'); await importFixture(page);
+  await page.goto('./');await page.getByRole('button',{name:'編成を追加',exact:true}).click(); await importFixture(page);
   await page.getByRole('button', { name: 'ライブラリに保存', exact: true }).click();
   const detail = page.getByRole('region', { name: '編成詳細' });
   await detail.getByRole('button', { name: '編成を編集', exact: true }).click();
@@ -36,6 +36,7 @@ test('remove individual fleets, cancel the draft, then save and export the remai
   await page.reload(); await page.locator('.record-card').click();
   await page.getByText('保存済みJSONを見る', { exact: true }).click();
   expect(JSON.parse(await page.getByLabel('保存済みJSON').inputValue())).toEqual({ version: source.version, f1: source.f1 });
+  await page.getByText('その他の操作').click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'v4 JSONをダウンロード', exact: true }).click();
   expect(JSON.parse(readFileSync((await (await download).path())!, 'utf8'))).toEqual({ version: source.version, f1: source.f1 });
@@ -50,11 +51,11 @@ test('register from map, cross-label lookup, edit and export without unrelated d
   await importFixture(page);
   await expect(page.getByLabel('付与ラベル')).toContainText('1-1');
   await page.getByLabel('編成名', { exact: true }).fill('毎週の編成');
-  await page.getByText('ラベル・運用メモ・参考URLを追加／変更', { exact: true }).click();
-  await page.getByLabel('ラベルの種類').selectOption('quest');
+  await page.getByText('＋ 追加',{exact:true}).last().click();
+  await page.getByRole('dialog').getByText('任務',{exact:true}).click();
   await page.getByRole('region', { name: '編成登録' }).getByLabel('目的検索').fill('214');
   await page.getByRole('region', { name: '編成登録' }).getByRole('button', { name: /Bw1 あ号作戦/ }).click();
-  await page.getByLabel('運用メモ').fill('月曜の周回用');
+  await page.getByText('2件を反映').click();await page.getByLabel('メモ',{exact:true}).fill('月曜の周回用');
   await page.getByRole('button', { name: 'ライブラリに保存', exact: true }).click();
   await expect(page.getByRole('region', { name: '編成詳細' })).toContainText('毎週の編成');
   await page.reload();
@@ -89,6 +90,7 @@ test('register from map, cross-label lookup, edit and export without unrelated d
   await page.getByText('保存済みJSONを見る', { exact: true }).click();
   const expected = structuredClone(source); expected.f3.s3.lv = 81;
   expect(JSON.parse(await page.getByLabel('保存済みJSON').inputValue())).toEqual(expected);
+  await page.getByText('その他の操作').click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'v4 JSONをダウンロード', exact: true }).click();
   expect(JSON.parse(readFileSync((await (await download).path())!, 'utf8'))).toEqual(expected);
@@ -99,29 +101,31 @@ test('register from map, cross-label lookup, edit and export without unrelated d
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });
-test('unclassified individual saves, custom labels, duplicate, search and confirmed deletion', async ({ page }) => {
-  await page.goto('./'); await importFixture(page);
+test('unclassified individual saves, memo and map labels, duplicate, search and confirmed deletion', async ({ page }) => {
+  await page.goto('./');await page.getByRole('button',{name:'編成を追加',exact:true}).click(); await importFixture(page);
   await page.getByRole('checkbox', { name: '第1艦隊' }).uncheck();
   await page.getByRole('checkbox', { name: '第2艦隊' }).uncheck();
   await page.getByRole('checkbox', { name: '第4艦隊' }).uncheck();
-  await page.getByLabel('登録単位').selectOption('individual');
+  await expect(page.getByLabel('登録単位')).toHaveCount(0);
   await page.getByRole('button', { name: 'ライブラリに保存', exact: true }).click();
   await page.getByRole('button', { name: '詳細を閉じる', exact: true }).click();
   await page.getByLabel('未分類のみ').check();
   await expect(page.locator('.record-card')).toHaveCount(1);
   await page.locator('.record-card').click();
-  await page.getByRole('button', { name: '複製', exact: true }).click();
+  await page.getByText('その他の操作').click();await page.getByRole('button', { name: '複製', exact: true }).click();
   await expect(page.locator('.record-card')).toHaveCount(2);
   await page.getByRole('button', { name: '編成を編集', exact: true }).click();
-  await page.getByText('ラベル・運用メモ・参考URLを追加／変更', { exact: true }).click();
-  await page.getByLabel('自由ラベル', { exact: true }).fill('ＥＯ');
-  await page.getByRole('button', { name: '自由ラベルを付与' }).click();
+  await page.getByText('＋ 追加',{exact:true}).last().click();
+  await page.getByRole('dialog').getByRole('button',{name:/1-1 鎮守府/}).click();
+  await page.getByText('1件を反映').click();
+  await page.getByLabel('メモ',{exact:true}).fill('ＥＯ https://example.org/path');
+
   await page.getByRole('button', { name: '変更を保存', exact: true }).click();
   await expect(page.locator('.record-card')).toHaveCount(1);
-  await page.getByLabel('未分類のみ').uncheck();
+  await expect(page.getByRole('link',{name:'https://example.org/path'})).toBeVisible();await page.getByText('詳細を閉じる',{exact:true}).click();await page.getByLabel('未分類のみ').uncheck();
   await page.getByLabel('ライブラリ検索').fill('eo');
   await expect(page.locator('.record-card')).toHaveCount(1);
-  page.once('dialog', dialog => dialog.dismiss());
+  await page.locator('.record-card').click();await page.getByText('その他の操作').click();page.once('dialog', dialog => dialog.dismiss());
   await page.getByRole('button', { name: '削除', exact: true }).click();
   await expect(page.getByRole('region', { name: '編成詳細' })).toBeVisible();
   page.once('dialog', dialog => dialog.accept());
@@ -139,11 +143,11 @@ test('expedition context and storage failure retain registration input', async (
   await page.getByRole('button', { name: 'ライブラリに保存', exact: true }).click();
   await expect(page.getByRole('region', { name: '編成登録' }).getByRole('alert')).toContainText('ローカル保存に失敗');
   await expect(page.getByLabel('編成名', { exact: true })).not.toHaveValue('');
-  await expect(page.getByLabel('デッキビルダー v4 JSON（最大1 MiB）')).not.toHaveValue('');
+  await expect(page.locator('.choice')).toHaveCount(4);
 });
 
 test('registration completion and confirmed cancellation leave a fresh form', async ({ page }) => {
-  await page.goto('./'); await importFixture(page);
+  await page.goto('./');await page.getByRole('button',{name:'編成を追加',exact:true}).click(); await importFixture(page);
   await page.getByLabel('編成名', { exact: true }).fill('保存する編成');
   await page.getByRole('button', { name: 'ライブラリに保存', exact: true }).click();
   await expect(page.getByRole('region', { name: '編成登録' })).toHaveCount(0);
@@ -165,15 +169,39 @@ test('registration completion and confirmed cancellation leave a fresh form', as
   await expect(page.getByLabel('編成名', { exact: true })).not.toHaveValue('取り消す編成');
 });
 test('unsaved navigation is confirmed and unsupported storage does not reset data', async ({ page }) => {
-  await page.goto('./'); await importFixture(page);
+  await page.goto('./');await page.getByRole('button',{name:'編成を追加',exact:true}).click(); await importFixture(page);
   page.once('dialog', dialog => dialog.dismiss());
-  await page.getByRole('navigation').getByRole('button', { name: '海域', exact: true }).click();
-  await expect(page.getByLabel('デッキビルダー v4 JSON（最大1 MiB）')).not.toHaveValue('');
-  page.once('dialog', dialog => dialog.accept());
+  await page.getByText('登録を取り消す').click();
+  await expect(page.locator('.choice')).toHaveCount(4);
+  page.once('dialog', dialog => dialog.accept());await page.getByText('登録を取り消す').click();
   await page.getByRole('navigation').getByRole('button', { name: '海域', exact: true }).click();
   await expect(page.getByRole('heading', { name: '海域から取り出す' })).toBeVisible();
   await page.addInitScript(() => Object.defineProperty(window, 'indexedDB', { value: undefined }));
   await page.reload();
   await expect(page.getByRole('alert')).toContainText('IndexedDB保存を利用できません');
   await expect(page.getByRole('button', { name: '編成を追加', exact: true })).toBeDisabled();
+});
+
+test('paste, choose individual saves and cancel a multi-tab label draft',async({page})=>{
+ await page.goto('./');
+ await page.locator('.add').click();
+ await page.locator('.intake textarea').evaluate((el,text)=>{
+ const data=new DataTransfer();data.setData('text/plain',text);
+ const event=new Event('paste',{bubbles:true,cancelable:true}); Object.defineProperty(event,'clipboardData',{value:data}); el.dispatchEvent(event);
+ },JSON.stringify(source));
+ await expect(page.getByLabel('メモ',{exact:true})).toBeVisible();
+ await expect(page.getByText('参考URL')).toHaveCount(0);
+ await page.getByLabel('登録単位').selectOption('individual');
+ await page.locator('.metadata .link').first().click();
+ const dialog=page.getByRole('dialog');
+ await dialog.getByRole('button',{name:/4-5 /}).click();
+ await dialog.getByText('任務',{exact:true}).click();
+ await dialog.getByLabel('目的検索').fill('あ号');
+ await dialog.getByRole('button',{name:/Bw1 あ号作戦/}).click();
+ await expect(dialog.getByText('2件を反映')).toBeVisible();
+ await dialog.getByText('キャンセル').click();
+ await expect(page.getByLabel('付与ラベル')).not.toContainText('あ号');
+ await page.getByLabel('ライブラリに保存').click();
+ await page.getByText('詳細を閉じる').click();
+ await expect(page.locator('.record-card')).toHaveCount(4);
 });

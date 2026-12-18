@@ -68,7 +68,7 @@ test('explicit migration, scoped backup, failed restore protection, logout and a
   const mock = await backend(page); await seed(page, A); await page.goto('./'); await localSeed(page);
   await expect(page.getByText('ログイン中: alice@example.test')).toBeVisible();
   await expect(page.locator('.record-card')).toHaveCount(0);
-  await page.getByText('バックアップ・復元・ローカルデータ移行', { exact: true }).click();
+  await page.getByText('管理・設定').click();await page.getByText('バックアップ・復元・ローカルデータ移行', { exact: true }).click();
   await page.getByRole('button', { name: 'IndexedDBからの移行を確認' }).click();
   await expect(page.getByText('ローカルデータは削除しません。', { exact: false })).toBeVisible();
   expect(mock.rows.get(A)).toHaveLength(0);
@@ -87,7 +87,7 @@ test('explicit migration, scoped backup, failed restore protection, logout and a
   await expect(page.getByRole('button', { name: 'Googleでログイン', exact: true })).toBeEnabled();
   await page.evaluate(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), { key: KEY, value: session(B) }); await page.reload();
   await expect(page.getByText('ログイン中: bob@example.test')).toBeVisible(); await expect(page.locator('.record-card')).toHaveCount(0);
-  await page.getByText('バックアップ・復元・ローカルデータ移行', { exact: true }).click();
+  await page.getByText('管理・設定').click();await page.getByText('バックアップ・復元・ローカルデータ移行', { exact: true }).click();
   const bBackup = page.waitForEvent('download'); await page.getByRole('button', { name: '全ライブラリをバックアップ' }).click();
   const bText = (await import('node:fs')).readFileSync((await (await bBackup).path())!, 'utf8'); expect(JSON.parse(bText).records).toEqual([]);
   const retained = await page.evaluate(() => new Promise<number>(resolve => { const open = indexedDB.open('kancolle-fleet-library-local-v1', 1); open.onsuccess = () => { const db = open.result; const tx = db.transaction('fleets'); const q = tx.objectStore('fleets').count(); q.onsuccess = () => { resolve(q.result); db.close(); }; }; }));
@@ -128,9 +128,7 @@ test('quick registration uses the scoped API and keeps recent labels separate (A
   await expect(page.getByText('ログイン中: alice@example.test')).toBeVisible();
   await page.getByRole('textbox', { name: 'デッキビルダー v4 JSON' }).fill(source);
   await page.getByRole('button', { name: '編成を読み込む' }).click();
-  await page.getByText('ラベルを追加・検索', { exact: true }).click();
-  await page.getByRole('textbox', { name: '自由ラベル' }).fill('Aのラベル');
-  await page.getByRole('button', { name: '自由ラベルを付与' }).click();
+  await page.getByText('＋ 追加').click(); await page.getByRole('dialog').getByRole('button',{name:/1-1 鎮守府/}).click(); await page.getByText('1件を反映').click();
   await page.getByRole('button', { name: 'ライブラリに保存' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'を登録しました。' })).toBeVisible();
   expect(mock.rows.get(A)).toHaveLength(1);
@@ -139,13 +137,13 @@ test('quick registration uses the scoped API and keeps recent labels separate (A
   await page.goto(quick);
   await page.getByRole('textbox', { name: 'デッキビルダー v4 JSON' }).fill(source);
   await page.getByRole('button', { name: '編成を読み込む' }).click();
-  await expect(page.getByRole('button', { name: 'Aのラベル', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /＋ 1-1/ })).toBeVisible();
   await page.evaluate(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), { key: KEY, value: session(B) });
   await page.reload();
   await expect(page.getByText('ログイン中: bob@example.test')).toBeVisible();
   await page.getByRole('textbox', { name: 'デッキビルダー v4 JSON' }).fill(source);
   await page.getByRole('button', { name: '編成を読み込む' }).click();
-  await expect(page.getByRole('button', { name: 'Aのラベル', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /＋ 1-1/ })).toHaveCount(0);
 });
 
 test.describe('share transport', () => {
@@ -179,7 +177,7 @@ test.describe('share transport', () => {
     await page.reload();
     await expect(page.getByText('ログイン中: bob@example.test')).toBeVisible();
     await expect(page.getByRole('alert')).toContainText('このアカウントでは開けません');
-    await expect(page.getByRole('button', { name: 'ライブラリに保存' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'ライブラリに保存' })).toHaveCount(0);
     expect(mock.rows.get(B)).toHaveLength(0);
 
     await page.evaluate(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), { key: KEY, value: session(A) });

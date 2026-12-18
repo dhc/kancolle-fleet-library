@@ -73,7 +73,6 @@ export default function CloudApp() {
   if (configError) return <main><p role="alert">{configError}</p></main>;
   if (auth) return <ConnectedApp auth={auth} />;
   return <>
-    <p className="config-note">クラウド未設定: .env.localに公開接続情報を設定するとGoogleログインを利用できます。</p>
     {route.quick
       ? <QuickImport repository={localRepository} owner="local" shareId={route.shareId} shareError={route.shareError} />
       : <App />}

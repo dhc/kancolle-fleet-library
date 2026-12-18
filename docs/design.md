@@ -13,7 +13,7 @@ React + TypeScript + Vite の SPA。GitHub Pages 配置を想定し base path �
 ## 3. データモデル（提案）
 auth.users をユーザー正本とし独自パスワード・個人情報テーブルを作らない。
 - fleets: id UUID PK、user_id UUID NOT NULL FK auth.users、name、deck JSONB NOT NULL、memo、reference_urls JSONB、created_at、updated_at、revision BIGINT。必要なら取り込み時の原本（選択対象のみ）と元形式ヒントを保つ。未選択の艦隊や無関係なデータをクラウドに保存しない。
-- fleet_labels: user_id、fleet_id、kind (map / quest / expedition / custom)、label_key、任意の表示名スナップショット。複合 FK (fleet_id,user_id) → fleets (id,user_id) と一意制約 (fleet_id,kind,label_key)。ゲームマスターはアプリ配布データを参照する。自由ラベルもユーザー内で管理。大文字小文字等の正規化は明文化。
+- fleet_labels: user_id、fleet_id、kind (map / quest / expedition / custom)、label_key、任意の表示名スナップショット。複合 FK (fleet_id,user_id) → fleets (id,user_id) と一意制約 (fleet_id,kind,label_key)。ゲームマスターはアプリ配布データを参照する。custom は旧データとバックアップの互換用に保持する。
 - 各表に RLS。SELECT/INSERT/UPDATE/DELETE を authenticated の auth.uid() = user_id のみに限定し、INSERT/UPDATE WITH CHECK を含む。anon にユーザーデータ権限を付与しない。アクセスは DB 側で強制する。API 公開/GRANT は必要なものをマイグレーションで明示。
 - 編成とラベルの保存・復元は可能な限りトランザクション化（必要なら SECURITY INVOKER RPC）。revision で更新競合を検出し、無条件上書きを回避。所有者・revision の改ざん防止と索引を検討する。
 - クライアントは publishable key のみ使用。秘密鍵をブラウザや Git に置かない。別ユーザー・未認証での直接 API アクセスを試験する。エラーに秘密情報を出さない。
@@ -45,7 +45,14 @@ Supabase / Google OAuth / URL 設定は利用者が設定済み。実動作未�
 
 ## 8. PWA・簡易登録
 - Manifest の相対 URL と Vite の base を使い、Service Worker の制御範囲を既存 Pages アプリ配下に限定する。Worker が処理する fetch は共有用 POST のみ。アプリ本体・認証・API を Cache Storage に保存しない。更新された Worker は待機を省略し、登録時の `updateViaCache: 'none'` で HTTP キャッシュを介さず更新確認する。
-- `?action=quick-import` で専用画面を起動する。選択した艦隊を編成セットとして保存し、元番号と未知フィールドに対する既存ルールを維持する。名前・パーサ・ラベル UI・登録処理・Repository を通常登録と共用する。
+- `?action=quick-import` で専用画面を起動する。通常入力では複数選択時に個別保存も選べる。共有からの入力は共有 UUID に対応する1件の編成セットとして保存し、元番号と未知フィールドに対する既存ルールを維持する。名前・パーサ・ラベル UI・登録処理・Repository を通常登録と共用する。
 - 最近使用したラベルは成功した新規登録から最大12件、ブラウザ内にユーザー ID 別で保存する。ローカル試作は独立領域とし、端末間同期は行わない。
 - Worker が multipart POST でテキストまたは JSON ファイル1件を受け取り、上限1 MiBの原本を IndexedDB に15分間だけ保持する。303 で UUID だけを渡し、開いた認証済みアカウントに下書きを固定する。未ログイン時は同じブラウザタブの sessionStorage に UUID を控え、既存 OAuth の戻り URL で復元する。ログイン後に表示されたアカウントで利用者が保存を明示する。
 - 共有 UUID を保存 ID に再利用する。再読込・応答紛失・別タブが同じ共有を保存する場合も、既存の新規挿入と ID 一意性で二重登録を防ぐ。保存・取消で下書きを削除し、期限切れは表示中のタイマーと Worker 起動・受信・照会時に回収する。ブラウザ終了中は次回アクセス時に回収する。
+
+## 9. 編成の閲覧と登録（2026-12-19）
+
+- 一覧の下に詳細を追加すると、比較のたびに元の位置を探すことになる。981px以上では目的・編成一覧・詳細を独立してスクロールできる3列にし、980px以下では一覧と詳細を切り替える。「詳細を閉じる」で検索条件と一覧の位置を復元する。
+- 通常登録と簡易登録で入力・確認・保存を共用する。入力が正常な場合だけ確認へ進む。貼り付け、クリップボード、ファイル、ドロップによる自動解析では保存を行わない。艦隊ごとに装備の詳細を開ける。
+- 登録・編集で入力する属性は編成名、ラベル、メモ。ラベル選択ダイアログの変更は反映まで下書きとする。候補は海域・任務・遠征に限定し、最近使用したラベルから未選択のものを最大4件表示する。旧自由ラベルは保持し、未分類の判定から外す。
+- 以前の参考URLは閲覧と検索でメモに含める。編集開始時に同一行の重複を避けて結合し、保存時に旧URL欄を空にする。20,000文字を超える場合は旧URL欄を保持し、別途リンクを表示する。移行SQLや起動時の書き込みは不要。

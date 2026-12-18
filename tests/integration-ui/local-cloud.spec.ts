@@ -35,7 +35,7 @@ test('real local auth refresh, migration, edit conflict, restore, logout and use
       req.onsuccess = () => { const db = req.result; const tx = db.transaction('fleets', 'readwrite'); tx.objectStore('fleets').put(record); tx.oncomplete = () => { db.close(); resolve(); }; };
     }); }, JSON.stringify(source));
     await expect(page.locator('.record-card')).toHaveCount(0);
-    await page.getByText('バックアップ・復元・ローカルデータ移行', { exact: true }).click(); await page.getByRole('button', { name: 'IndexedDBからの移行を確認' }).click();
+    await page.getByText('管理・設定').click();await page.getByText('バックアップ・復元・ローカルデータ移行', { exact: true }).click(); await page.getByRole('button', { name: 'IndexedDBからの移行を確認' }).click();
     expect((await a.rpc('fleet_read_snapshot')).data).toEqual([]);
     page.once('dialog', d => d.accept()); await page.getByRole('button', { name: 'クラウドへ明示的に移行する' }).click(); await expect(page.locator('.record-card')).toHaveCount(1);
     await page.locator('.record-card').click(); await page.getByRole('button', { name: '編成を編集', exact: true }).click();
@@ -46,7 +46,7 @@ test('real local auth refresh, migration, edit conflict, restore, logout and use
     await expect(page.getByLabel('f3.s3 Lv', { exact: true })).toHaveValue('81');
     expect((await a.rpc('fleet_read_snapshot')).data[0].deck.f3.s3.lv).toBe(80);
     page.once('dialog', d => d.accept()); await page.getByRole('button', { name: '編集を取り消す' }).click();
-    await page.getByRole('button', { name: '一覧を再読み込み', exact: true }).click(); await page.locator('.record-card').click();
+    await page.getByText('詳細を閉じる').click();await page.getByRole('button', { name: '一覧を再読み込み', exact: true }).click(); await page.locator('.record-card').click();
     await page.getByRole('button', { name: '編成を編集', exact: true }).click(); await page.getByText('艦娘・装備を軽微に編集', { exact: true }).click(); await page.getByText('s3 朝雲改', { exact: true }).click();
     await page.getByLabel('f3.s3 Lv', { exact: true }).fill('81'); await page.getByLabel('編成名', { exact: true }).click();
     const slowRead = '**/rest/v1/rpc/fleet_read_snapshot';
@@ -60,12 +60,12 @@ test('real local auth refresh, migration, edit conflict, restore, logout and use
     await page.route(slowRead, async route => { await new Promise(resolve => setTimeout(resolve, 500)); await route.continue(); });
     const reread = page.waitForRequest(r => r.url().endsWith('/rpc/fleet_read_snapshot'));
     await page.getByRole('button', { name: '変更を保存', exact: true }).click(); await reread;
-    await expect(page.getByRole('button', { name: 'v4 JSONをダウンロード' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'v4 JSONをダウンロード' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: '編成を編集', exact: true })).toBeVisible();
     await page.unroute(slowRead);
     const expectedDeck = structuredClone(source.deck) as any; expectedDeck.f3.s3.lv = 81;
-    const exportFile = page.waitForEvent('download'); await page.getByRole('button', { name: 'v4 JSONをダウンロード' }).click(); expect(JSON.parse(readFileSync((await (await exportFile).path())!, 'utf8'))).toEqual(expectedDeck);
-    const backup = page.waitForEvent('download'); await page.getByRole('button', { name: '全ライブラリをバックアップ' }).click(); const backupText = readFileSync((await (await backup).path())!, 'utf8'); expect(backupText).not.toContain('user_id');
+    await page.getByText('その他の操作').click(); const exportFile = page.waitForEvent('download'); await page.getByRole('button', { name: 'v4 JSONをダウンロード' }).click(); expect(JSON.parse(readFileSync((await (await exportFile).path())!, 'utf8'))).toEqual(expectedDeck);
+    await page.getByText('詳細を閉じる').click(); const backup = page.waitForEvent('download'); await page.getByRole('button', { name: '全ライブラリをバックアップ' }).click(); const backupText = readFileSync((await (await backup).path())!, 'utf8'); expect(backupText).not.toContain('user_id');
     const payload = JSON.parse(backupText); payload.records[0].name = '明示復元した編成'; payload.records[0].deck.f3.s3.lv = 82;
     await page.getByLabel('復元ファイル').setInputFiles({ name: 'library.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(payload)) }); await page.getByLabel('重複時の扱い').selectOption('replace');
     const fault = '**/rest/v1/rpc/fleet_write_batch'; await page.route(fault, route => route.abort('failed'));
@@ -76,7 +76,7 @@ test('real local auth refresh, migration, edit conflict, restore, logout and use
     await expect(page.getByRole('button', { name: 'Googleでログイン', exact: true })).toBeEnabled();
     await page.evaluate(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), { key: storageKey, value: sessionB }); await page.reload();
     await expect(page.getByText(`ログイン中: ${sessionB.user.email}`, { exact: true })).toBeVisible(); await expect(page.locator('.record-card')).toHaveCount(0);
-    await page.getByText('バックアップ・復元・ローカルデータ移行', { exact: true }).click();
+    await page.getByText('管理・設定').click();await page.getByText('バックアップ・復元・ローカルデータ移行', { exact: true }).click();
     const emptyBackup = page.waitForEvent('download'); await page.getByRole('button', { name: '全ライブラリをバックアップ' }).click(); expect(JSON.parse(readFileSync((await (await emptyBackup).path())!, 'utf8')).records).toEqual([]);
     await page.getByLabel('復元ファイル').setInputFiles({ name: 'user-a-backup.json', mimeType: 'application/json', buffer: Buffer.from(backupText) });
     page.once('dialog', d => d.accept()); await page.getByRole('button', { name: '確認して復元する' }).click(); await expect(page.locator('.record-card')).toHaveCount(1);
@@ -118,7 +118,7 @@ test.describe('share transport', () => {
       await expect(page.locator('.record-card')).toHaveCount(1);
       await expect(page.locator('.record-card')).toContainText('未分類');
       await page.goto(shareUrl);
-      await expect(page.getByRole('button', { name: 'ライブラリに保存' })).toBeDisabled();
+      await expect(page.getByRole('button', { name: 'ライブラリに保存' })).toHaveCount(0);
       const saved = await client.rpc('fleet_read_snapshot');
       expect(saved.error).toBeNull();
       expect(saved.data).toHaveLength(1);

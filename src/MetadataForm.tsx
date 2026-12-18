@@ -1,22 +1,146 @@
-import { useState } from 'react';
-import { customLabel, normalizeLabels, sameLabel, type FleetInput, type Label, type LabelKind } from './library';
+import { useRef, useState } from 'react';
+import { sameLabel, type FleetInput, type Label } from './library';
 import { labelName } from './purposes';
 import { PurposePicker } from './PurposePicker';
+import { recentLabels } from './registration';
 export type Metadata = Omit<FleetInput, 'deck'>;
-export function MetadataForm({ value, onChange, labelsOnly = false }: { value: Metadata; onChange: (value: Metadata) => void; labelsOnly?: boolean }) {
-  const [kind, setKind] = useState<Exclude<LabelKind, 'custom'>>('map');
-  const [custom, setCustom] = useState(''); const [error, setError] = useState('');
-  function add(label: Label) { onChange({ ...value, labels: normalizeLabels([...value.labels, label]) }); }
-  return <div className="metadata">
-    {!labelsOnly && <label>編成名<input aria-label="編成名" value={value.name} maxLength={200} onChange={e => onChange({ ...value, name: e.target.value })} /></label>}
-    <div className="label-chips" aria-label="付与ラベル">{value.labels.map(l => <button className="chip secondary" key={`${l.kind}:${l.key}`} onClick={() => onChange({ ...value, labels: value.labels.filter(v => !sameLabel(v, l)) })}>{labelName(l)} ×</button>)}{!value.labels.length && <span className="muted">未分類のまま保存できます。</span>}</div>
-    <details><summary>{labelsOnly ? 'ラベルを追加・検索' : 'ラベル・運用メモ・参考URLを追加／変更'}</summary>
-      <div className="filters"><label>ラベルの種類<select aria-label="ラベルの種類" value={kind} onChange={e => setKind(e.target.value as typeof kind)}><option value="map">海域</option><option value="quest">任務</option><option value="expedition">遠征</option></select></label></div>
-      <PurposePicker key={kind} kind={kind} onSelect={add} />
-      <div className="filters"><label className="grow">自由ラベル<input aria-label="自由ラベル" value={custom} maxLength={80} onChange={e => setCustom(e.target.value)} /></label><button className="secondary" onClick={() => { try { add(customLabel(custom)); setCustom(''); setError(''); } catch (e) { setError((e as Error).message); } }}>自由ラベルを付与</button></div>
-      {error && <p role="alert" className="error">{error}</p>}
-      {!labelsOnly && <><label>運用メモ<textarea aria-label="運用メモ" value={value.memo} maxLength={20000} onChange={e => onChange({ ...value, memo: e.target.value })} /></label>
-      <label>参考URL（1行に1件、http/https）<textarea aria-label="参考URL" value={value.referenceUrls.join('\n')} onChange={e => onChange({ ...value, referenceUrls: e.target.value.split('\n') })} /></label></>}
-    </details>
-  </div>;
+export const tabs = [
+  ['map', '海域'],
+  ['quest', '任務'],
+  ['expedition', '遠征'],
+] as const;
+export function Memo({ text }: { text: string }) {
+  return (
+    <p className="memo">
+      {text.split(/(https?:\/\/[^\s<>"。、！？「」『』（）]+)/gi).map((part, i) => {
+        if (i % 2 === 0) return part;
+        const url = part.replace(/[.,!?:]+$/, '');
+        if (!URL.canParse(url)) return part;
+        return (
+          <span key={i}>
+            <a href={url} target="_blank" rel="noopener noreferrer">
+              {url}
+            </a>
+            {part.slice(url.length)}
+          </span>
+        );
+      })}
+    </p>
+  );
+}
+export function MetadataForm({
+  value,
+  onChange,
+  owner,
+}: {
+  value: Metadata;
+  onChange: (value: Metadata) => void;
+  owner: string;
+}) {
+  const [kind, setKind] = useState<(typeof tabs)[number][0]>('map');
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [draft, setDraft] = useState<Label[]>([]);
+  const recent = recentLabels(owner)
+    .filter((l) => l.kind !== 'custom' && !value.labels.some((v) => sameLabel(l, v)))
+    .slice(0, 4);
+  function toggle(labels: Label[], l: Label) {
+    return labels.some((v) => sameLabel(l, v))
+      ? labels.filter((v) => !sameLabel(v, l))
+      : labels.length < 100
+        ? [...labels, l]
+        : labels;
+  }
+  function chips(labels: Label[], update: (ls: Label[]) => void) {
+    return (
+      <div className="label-chips">
+        {labels
+          .filter((l) => l.kind !== 'custom')
+          .map((l) => (
+            <button className={'chip ' + l.kind} key={l.kind + l.key} onClick={() => update(toggle(labels, l))}>
+              {labelName(l)} ×
+            </button>
+          ))}
+        {labels.length >= 100 && <small>ラベルは100件までです。</small>}
+      </div>
+    );
+  }
+  const apply = (labels: Label[]) => onChange({ ...value, labels });
+  return (
+    <div className="metadata">
+      <label>
+        編成名
+        <input
+          aria-label="編成名"
+          value={value.name}
+          maxLength={200}
+          onChange={(e) => onChange({ ...value, name: e.target.value })}
+        />
+      </label>
+      <div aria-label="付与ラベル">
+        <div className="line">
+          <b>ラベル</b>
+          <button
+            className="link"
+            onClick={() => {
+              setDraft(value.labels);
+              dialog.current?.showModal();
+            }}
+          >
+            ＋ 追加
+          </button>
+        </div>
+        {chips(value.labels, apply)}
+        {!!recent.length && (
+          <>
+            <small>最近使ったラベル</small>
+            <div className="label-chips">
+              {recent.map((l) => (
+                <button key={l.kind + l.key} className="chip secondary" onClick={() => apply(toggle(value.labels, l))}>
+                  ＋ {labelName(l)}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+      <label>
+        メモ
+        <textarea
+          aria-label="メモ"
+          placeholder="メモやURLを入力（任意）"
+          rows={4}
+          maxLength={20000}
+          value={value.memo}
+          onChange={(e) => onChange({ ...value, memo: e.target.value })}
+        />
+      </label>
+      <dialog ref={dialog} aria-label="ラベルを選択">
+        <div className="line">
+          <h2>ラベルを選択</h2>
+          <button className="link" onClick={() => dialog.current?.close()}>
+            キャンセル
+          </button>
+        </div>
+        {chips(draft, setDraft)}
+        <div className="tabs">
+          {tabs.map(([k, n]) => (
+            <button key={k} aria-pressed={k === kind} onClick={() => setKind(k)}>
+              {n}
+            </button>
+          ))}
+        </div>
+        <PurposePicker key={kind} kind={kind} checked={draft} onSelect={(l) => setDraft(toggle(draft, l))} />
+        <div className="dock">
+          <button
+            onClick={() => {
+              apply(draft);
+              dialog.current?.close();
+            }}
+          >
+            {draft.filter((l) => l.kind !== 'custom').length}件を反映
+          </button>
+        </div>
+      </dialog>
+    </div>
+  );
 }
