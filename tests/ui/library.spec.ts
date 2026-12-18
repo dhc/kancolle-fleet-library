@@ -205,3 +205,26 @@ test('paste, choose individual saves and cancel a multi-tab label draft',async({
  await page.getByText('詳細を閉じる').click();
  await expect(page.locator('.record-card')).toHaveCount(4);
 });
+
+test('six ships and their extra slots fit above the phone toolbar', async ({page}) => {
+  await page.setViewportSize({width:402,height:710});
+  await page.goto('./');
+  await page.getByRole('button',{name:'編成を追加'}).click();
+  const f1 = Object.fromEntries(Array.from({length:6}, (_,i)=>['s'+(i+1),{
+    id:229, lv:100, items:{i1:{id:296,rf:10},i2:{id:3},i3:{id:122},ix:{id:71}}
+  }]));
+  await page.locator('.intake textarea').fill(JSON.stringify({version:4,f1}));
+  await page.getByRole('button',{name:'編成を読み込む'}).click();
+  await page.getByLabel('メモ',{exact:true}).fill('確認用のメモ。'.repeat(30));
+  await page.getByLabel('ライブラリに保存').click();
+  const detail = page.locator('#record-detail');
+  await expect(detail.locator('.extra-slot')).toHaveCount(6);
+  expect(await detail.evaluate(el=>{
+    const top=el.querySelector('.section-heading')!.getBoundingClientRect().bottom;
+    const bottom=el.querySelector('.dock')!.getBoundingClientRect().top;
+    return el.scrollTop===0 && [...el.querySelectorAll('.detail-ship')].every(row=>{
+      const box=row.getBoundingClientRect();
+      return box.top>=top && box.bottom<=bottom && row.scrollWidth<=row.clientWidth;
+    });
+  })).toBe(true);
+});
