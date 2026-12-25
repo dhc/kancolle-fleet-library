@@ -119,6 +119,24 @@ test('account actions wait for pending logout cleanup (API mocked)', async ({ pa
   expect(await page.evaluate(key => localStorage.getItem(key), KEY)).toBeNull();
 });
 
+test('memo-only registration uses the same scoped cloud API (API mocked)', async ({ page }) => {
+  const mock = await backend(page);
+  await seed(page, A);
+  await page.goto('./?action=quick-import');
+  await page.getByRole('button', { name: 'JSONなしでメモを登録' }).click();
+  await page.getByLabel('タイトル', { exact: true }).fill('記事の控え');
+  await page.getByLabel('メモ', { exact: true }).fill('https://example.com/clip');
+  await page.getByRole('button', { name: 'ライブラリに保存' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'を登録しました。' })).toBeVisible();
+  expect(mock.rows.get(A)).toHaveLength(1);
+  expect(mock.rows.get(A)![0].deck._fleetLibrary.kind).toBe('memo');
+  expect(mock.rows.get(B)).toHaveLength(0);
+  await page.goto('./');
+  await page.getByRole('button', { name: /記事の控え/ }).click();
+  await expect(page.getByRole('region', { name: '編成詳細' })).toContainText('https://example.com/clip');
+  await expect(page.getByRole('button', { name: 'JSONをコピー' })).toHaveCount(0);
+});
+
 test('quick registration uses the scoped API and keeps recent labels separate (API mocked)', async ({ page }) => {
   const mock = await backend(page);
   await seed(page, A);

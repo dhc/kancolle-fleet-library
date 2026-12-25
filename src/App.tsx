@@ -4,6 +4,7 @@ import { DetailDeck } from './DetailDeck';
 import { exportOriginal, parseDeck, type JsonObject } from './deck';
 import {
   filterRecords,
+  isMemoDeck,
   memoText,
   editableRecord,
   newRecord,
@@ -57,6 +58,7 @@ function RecordDetail({
     if (view.current) view.current.scrollTop = 0;
   }, [editing]);
   const raw = editing ? draft.deck : record.deck;
+  const memoOnly = isMemoDeck(raw);
   const deck = useMemo(() => parseDeck(JSON.stringify(raw)), [raw]);
   useEffect(() => {
     onDirty(editing);
@@ -88,8 +90,7 @@ function RecordDetail({
         </button>
       </div>
       <p className="muted">
-        更新 {new Date(record.updatedAt).toLocaleString('ja-JP')} · 第
-        {deck.fleets.map((f) => f.key.slice(1)).join('・第')}艦隊
+        更新 {new Date(record.updatedAt).toLocaleString('ja-JP')} · {memoOnly ? 'メモ' : `第${deck.fleets.map((f) => f.key.slice(1)).join('・第')}艦隊`}
       </p>
 
       {error && (
@@ -100,14 +101,14 @@ function RecordDetail({
       {status && <p role="status">{status}</p>}
       {editing ? (
         <>
-          <MetadataForm owner={owner} value={draft} onChange={(m) => setDraft((d) => ({ ...d, ...m }))} />
+          <MetadataForm owner={owner} nameLabel={memoOnly ? 'タイトル' : '編成名'} value={draft} onChange={(m) => setDraft((d) => ({ ...d, ...m }))} />
           {draft.referenceUrls.length > 0 && (
             <>
               <small>メモの文字数上限を超えるため、以前のURLは別に保持します。</small>
               <Memo text={draft.referenceUrls.join('\n')} />
             </>
           )}
-          <DeckEditor raw={draft.deck} onChange={(deck) => setDraft((d) => ({ ...d, deck }))} onError={setEditError} />
+          {!memoOnly && <DeckEditor raw={draft.deck} onChange={(deck) => setDraft((d) => ({ ...d, deck }))} onError={setEditError} />}
           {editError && (
             <p role="alert" className="error">
               {editError}
@@ -159,7 +160,7 @@ function RecordDetail({
           <details>
             <summary>その他の操作</summary>
             <div className="actions">
-              <button className="secondary" disabled={editing} onClick={() => download(record.deck)}>
+              <button className="secondary" hidden={memoOnly} disabled={editing} onClick={() => download(record.deck)}>
                 v4 JSONをダウンロード
               </button>
               <button
@@ -194,14 +195,15 @@ function RecordDetail({
           </details>
         </>
       )}
-      <DetailDeck deck={deck} />
-      <details>
+      {!memoOnly && <DetailDeck deck={deck} />}
+      {!memoOnly && <details>
         <summary>保存済みJSONを見る</summary>
         <textarea aria-label="保存済みJSON" readOnly value={JSON.stringify(record.deck, null, 2)} />
-      </details>
+      </details>}
       {!editing && (
         <div className="dock">
           <button
+            hidden={memoOnly}
             disabled={editing}
             onClick={() =>
               action(async () => {
@@ -308,7 +310,7 @@ export default function App({
           const deck = parseDeck(JSON.stringify(r.deck));
           return [
             r.id,
-            deck.fleets
+            isMemoDeck(r.deck) ? 'メモ' : deck.fleets
               .map(
                 (f) =>
                   '第' +

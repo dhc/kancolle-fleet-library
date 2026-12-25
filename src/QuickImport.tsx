@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { MAX_BYTES, parseDeck, type Deck, type FleetKey } from './deck';
-import { importInputs, type FleetRecord, type FleetRepository, type Label } from './library';
+import { importInputs, memoDeck, type FleetRecord, type FleetRepository, type Label } from './library';
 import { ImportPanel } from './ImportPanel';
 import { MetadataForm, type Metadata } from './MetadataForm';
 import { quickImportUrl, shareInbox } from './pwa';
@@ -66,6 +66,7 @@ export default function QuickImport({
   const [deck, setDeck] = useState<Deck | null>(null);
   const [selected, setSelected] = useState<FleetKey[]>([]);
   const [draft, setDraft] = useState<Metadata>();
+  const [memoOnly, setMemoOnly] = useState(false);
   const [mode, setMode] = useState<'set' | 'individual'>('set');
   const context = embedded?.context;
 
@@ -149,16 +150,16 @@ export default function QuickImport({
     }
   }
 
-  const name = deck ? importName(deck, selected, context) : '';
+  const name = memoOnly ? (context ? `${context.name}のメモ` : 'メモ') : deck ? importName(deck, selected, context) : '';
   const metadata: Metadata = draft ?? { name, labels: context ? [context] : [], memo: '', referenceUrls: [] };
   async function save() {
-    if (busy.current || !deck || !selected.length) return;
+    if (busy.current || (!memoOnly && (!deck || !selected.length))) return;
     busy.current = true;
     setSaving(true);
     embedded?.setSaving(true);
     setError('');
     try {
-      const inputs = importInputs(deck, selected, individual ? mode : 'set', metadata);
+      const inputs = memoOnly ? [{ ...metadata, deck: memoDeck() }] : importInputs(deck!, selected, individual ? mode : 'set', metadata);
       if (activeShareId && !(await shareInbox('claim', activeShareId, owner))) throw new Error(unavailable);
       const created = await register(inputs, String(inputEpoch.current), activeShareId);
       if (embedded) {
@@ -174,10 +175,11 @@ export default function QuickImport({
       setSource('');
       setSelected([]);
       setDraft(undefined);
+      setMemoOnly(false);
       setReading(false);
       ++inputEpoch.current;
       setActiveShareId(undefined);
-      setSaved('編成');
+      setSaved(memoOnly ? 'メモ' : '編成');
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -227,19 +229,19 @@ export default function QuickImport({
   return (
     <section className="quick-import" aria-label={embedded ? '編成登録' : '簡易登録'}>
       <div className="line">
-        <h1>{deck ? '登録内容の確認' : embedded ? '編成を追加' : '編成の簡易登録'}</h1>
+        <h1>{memoOnly ? 'メモを登録' : deck ? '登録内容の確認' : embedded ? '編成を追加' : '編成の簡易登録'}</h1>
         <button className="link" disabled={saving} onClick={() => (embedded ? embedded.cancel() : void cancel(base))}>
           {embedded ? '登録を取り消す' : '取り消してライブラリへ'}
         </button>
       </div>
       {saved && (
         <p role="status">
-          編成を登録しました。 <a href={base}>編成ライブラリを開く</a>
+          {saved}を登録しました。 <a href={base}>編成ライブラリを開く</a>
         </p>
       )}
       <fieldset disabled={saving}>
         {reading && <p role="status">編成JSONを読み込んでいます…</p>}
-        {!deck && !activeShareId && (
+        {!deck && !memoOnly && !activeShareId && (
           <div
             className="intake"
             onDragOver={(e) => e.preventDefault()}
@@ -249,6 +251,9 @@ export default function QuickImport({
             }}
           >
             {context && <span className="tag">{labelName(context)}</span>}
+            <button className="secondary" disabled={reading} onClick={() => {
+              ++inputEpoch.current; setSource(''); setError(''); setSaved(''); setMemoOnly(true); embedded?.dirty(true);
+            }}>JSONなしでメモを登録</button>
             <p>デッキビルダー v4 JSON（最大1 MiB）</p>
             <button disabled={reading} onClick={() => void readClipboard()}>
               クリップボードから読み込む
@@ -327,6 +332,10 @@ export default function QuickImport({
             <MetadataForm owner={owner} value={metadata} onChange={setDraft} />
           </>
         )}
+        {memoOnly && <>
+          <p>記事のURLや覚えておきたいことをメモに貼り付けて保存できます。</p>
+          <MetadataForm owner={owner} nameLabel="タイトル" value={metadata} onChange={setDraft} />
+        </>}
         {error && (
           <p role="alert" className="error">
             {error}
@@ -335,15 +344,15 @@ export default function QuickImport({
         {activeShareId && !deck && !reading && (
           <button onClick={() => void cancel(quickImportUrl)}>共有を取り消して貼り付ける</button>
         )}
-        <div className="dock" hidden={!deck}>
+        <div className="dock" hidden={!deck && !memoOnly}>
           <button
             aria-label="ライブラリに保存"
-            disabled={!deck || !selected.length || reading}
+            disabled={(!memoOnly && (!deck || !selected.length)) || reading}
             onClick={() => void save()}
           >
             {saving
               ? '保存中…'
-              : selected.length + '艦隊を保存' + (individual && mode === 'individual' ? '（個別）' : '')}
+              : memoOnly ? 'メモを保存' : selected.length + '艦隊を保存' + (individual && mode === 'individual' ? '（個別）' : '')}
           </button>
         </div>
       </fieldset>

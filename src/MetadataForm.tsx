@@ -32,10 +32,12 @@ export function MetadataForm({
   value,
   onChange,
   owner,
+  nameLabel = '編成名',
 }: {
   value: Metadata;
   onChange: (value: Metadata) => void;
   owner: string;
+  nameLabel?: string;
 }) {
   const [kind, setKind] = useState<(typeof tabs)[number][0]>('map');
   const dialog = useRef<HTMLDialogElement>(null);
@@ -68,9 +70,9 @@ export function MetadataForm({
   return (
     <div className="metadata">
       <label>
-        編成名
+        {nameLabel}
         <input
-          aria-label="編成名"
+          aria-label={nameLabel}
           value={value.name}
           maxLength={200}
           onChange={(e) => onChange({ ...value, name: e.target.value })}

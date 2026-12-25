@@ -2,11 +2,20 @@ import { describe, expect, it, vi } from 'vitest';
 import { createClient } from '@supabase/supabase-js';
 import { CloudAuth, SessionFence, SupabaseFleetRepository, cloudError, oauthRedirect } from '../../src/cloud';
 import { createBackup, parseBackup, restorePlan } from '../../src/backup';
-import { newRecord } from '../../src/library';
+import { isMemoDeck, memoDeck, newRecord } from '../../src/library';
 const A = '11111111-1111-4111-8111-111111111111'; const B = '22222222-2222-4222-8222-222222222222';
 const input = () => newRecord({ name: 'バックアップ', deck: { version: 4, f3: { s7: { id: '327', items: { i4: { id: 131, rf: '4', extra: true } }, future: {} } }, a1: { opaque: true } }, memo: '', referenceUrls: [], labels: [] });
 const session = (id: string) => ({ access_token: 'test', refresh_token: 'test', expires_at: 9999999999, user: { id } });
 describe('backups and explicit migration planning', () => {
+  it('round-trips memo-only records through backup and restore without treating ordinary empty fleets as memos', () => {
+    const memo = newRecord({ name: '記事メモ', memo: 'https://example.com/article', labels: [], referenceUrls: [], deck: memoDeck() });
+    const restored = parseBackup(createBackup([memo]));
+    expect(restored).toEqual([memo]);
+    expect(isMemoDeck(restored[0].deck)).toBe(true);
+    expect(isMemoDeck({ version: 4, f1: {} })).toBe(false);
+    expect(isMemoDeck({ ...memoDeck(), f2: { s1: { id: 1 } } })).toBe(false);
+    expect(restorePlan(restored, [], 'copy')[0].record.memo).toBe(memo.memo);
+  });
   it('round-trips whole records and excludes untrusted owner fields', () => {
     const r = { ...input(), user_id: B };
     const text = createBackup([r]); expect(text).not.toContain('user_id');

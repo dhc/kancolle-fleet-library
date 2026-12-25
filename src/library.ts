@@ -1,4 +1,14 @@
-import { exportSelected, parseDeck, type Deck, type FleetKey, type JsonObject } from './deck';
+import { exportSelected, isObject, parseDeck, type Deck, type FleetKey, type JsonObject } from './deck';
+// Compatible with the existing v4-object DB constraint and backup format.
+// Only this exact reserved shape denotes a memo; ordinary empty fleets stay fleets.
+export function memoDeck(): JsonObject {
+  return { version: 4, f1: {}, _fleetLibrary: { kind: 'memo', version: 1 } };
+}
+export function isMemoDeck(raw: JsonObject): boolean {
+  return Object.keys(raw).length === 3 && raw.version === 4 && isObject(raw.f1) && !Object.keys(raw.f1).length
+    && isObject(raw._fleetLibrary) && Object.keys(raw._fleetLibrary).length === 2
+    && raw._fleetLibrary.kind === 'memo' && raw._fleetLibrary.version === 1;
+}
 export type LabelKind = 'map' | 'quest' | 'expedition' | 'custom';
 export interface Label { kind: LabelKind; key: string; name: string }
 export interface FleetRecord {

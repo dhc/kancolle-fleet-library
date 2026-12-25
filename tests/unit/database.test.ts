@@ -1,6 +1,7 @@
 import { PGlite } from '@electric-sql/pglite';
 import { beforeAll, afterAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { memoDeck } from '../../src/library';
 const A = '11111111-1111-4111-8111-111111111111';
 const B = '22222222-2222-4222-8222-222222222222';
 const ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -94,5 +95,17 @@ describe.sequential('real PostgreSQL migration, privileges, RLS and atomic RPC (
     await user(A); await db.query('select public.fleet_delete($1,2)', [ID]);
     expect((await db.query('select * from public.fleet_labels')).rows).toEqual([]);
     await user(B); expect((await db.query('select * from public.fleet_labels')).rows).toHaveLength(1);
+  });
+  it('stores memo-only data through the unchanged schema and confines it to its owner', async () => {
+    const id = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+    await user(A);
+    const memo = { ...record(id), deck: memoDeck(), memo: 'https://example.com/article' };
+    const result = await save([{ record: memo, expectedRevision: null }]);
+    expect(result.rows[0].fleet_write_batch[0].deck).toEqual(memoDeck());
+    await user(B);
+    expect((await db.query('select * from public.fleets where id=$1', [id])).rows).toEqual([]);
+    await expect(save([{ record: { ...memo, name: 'forbidden' }, expectedRevision: 1 }])).rejects.toBeDefined();
+    await user(A);
+    expect((await db.query<any>('select memo from public.fleets where id=$1', [id])).rows[0].memo).toBe(memo.memo);
   });
 });
